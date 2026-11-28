@@ -311,4 +311,54 @@ describe('JournalEntryDialog', () => {
       ]);
     });
   });
+
+  describe('attachments', () => {
+    const file = (name: string, type: string, size = 10) =>
+      new File([new Uint8Array(size)], name, { type });
+    const pick = (...files: File[]) =>
+      fireEvent.change(screen.getByTestId('entry-attachments-input'), { target: { files } });
+
+    it('sends the picked files with the new entry, less one removed', async () => {
+      mockApis({ vatReceivableAccountId: 'vat-receivable', vatPayableAccountId: 'vat-payable' });
+      await fillSale();
+      const receipt = file('kuitti.pdf', 'application/pdf');
+      const photo = file('kuva.jpg', 'image/jpeg');
+      const extra = file('turha.png', 'image/png');
+      pick(receipt, photo);
+      pick(extra);
+      expect(screen.getByText('kuitti.pdf')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Poista liite turha.png' }));
+      expect(screen.queryByText('turha.png')).not.toBeInTheDocument();
+
+      fireEvent.click(submitButton());
+      await waitFor(() => expect(journalEntriesApi.create).toHaveBeenCalledTimes(1));
+      expect(jest.mocked(journalEntriesApi.create).mock.calls[0][1]).toEqual([receipt, photo]);
+    });
+
+    it('sends no files when none are picked', async () => {
+      mockApis({ vatReceivableAccountId: 'vat-receivable', vatPayableAccountId: 'vat-payable' });
+      await fillSale();
+      fireEvent.click(submitButton());
+      await waitFor(() => expect(journalEntriesApi.create).toHaveBeenCalledTimes(1));
+      expect(jest.mocked(journalEntriesApi.create).mock.calls[0][1]).toEqual([]);
+    });
+
+    it('refuses a file of the wrong type, a too large one and those past ten', async () => {
+      mockApis({ vatReceivableAccountId: 'vat-receivable', vatPayableAccountId: 'vat-payable' });
+      render(<JournalEntryDialog open onClose={() => {}} />);
+      await waitFor(() => expect(chartOfAccountsApi.getVatAccounts).toHaveBeenCalled());
+
+      const big = file('iso.pdf', 'application/pdf');
+      Object.defineProperty(big, 'size', { value: 20 * 1024 * 1024 + 1 });
+      pick(file('muistio.txt', 'text/plain'), big);
+      expect(screen.getByText(/muistio\.txt: vain PDF-/)).toBeInTheDocument();
+      expect(screen.getByText(/iso\.pdf: tiedosto on yli 20 Mt/)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Poista liite/ })).not.toBeInTheDocument();
+
+      pick(...Array.from({ length: 11 }, (_, i) => file(`liite${i + 1}.pdf`, 'application/pdf')));
+      expect(screen.getAllByRole('button', { name: /^Poista liite/ })).toHaveLength(10);
+      expect(screen.getByText(/liite11\.pdf: kirjaukseen voi liittää enintään 10/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Lisää liitteitä' })).toBeDisabled();
+    });
+  });
 });

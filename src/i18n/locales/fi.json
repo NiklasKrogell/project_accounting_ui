@@ -519,7 +519,18 @@
     "submit": "Tallenna kirjaus",
     "submitting": "Tallennetaan…",
     "loadingAccounts": "Ladataan tilejä…",
-    "loadingCostCenters": "Ladataan kustannuspaikkoja…"
+    "loadingCostCenters": "Ladataan kustannuspaikkoja…",
+    "files": {
+      "title": "Liitteet",
+      "add": "Lisää liitteitä",
+      "hint": "PDF, JPEG, PNG tai WebP, enintään 20 Mt / tiedosto ja {{max}} tiedostoa. Voit myös pudottaa tiedostot tähän.",
+      "remove": "Poista liite {{name}}",
+      "wrongType": "{{name}}: vain PDF-, JPEG-, PNG- ja WebP-tiedostot voi liittää.",
+      "tooLarge": "{{name}}: tiedosto on yli 20 Mt.",
+      "tooMany": "{{name}}: kirjaukseen voi liittää enintään {{max}} tiedostoa.",
+      "kb": "{{size}} kt",
+      "mb": "{{size}} Mt"
+    }
   },
   "suppliers": {
     "title": "Toimittajat",

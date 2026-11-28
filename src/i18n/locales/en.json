@@ -519,7 +519,18 @@
     "submit": "Save entry",
     "submitting": "Saving…",
     "loadingAccounts": "Loading accounts…",
-    "loadingCostCenters": "Loading cost centers…"
+    "loadingCostCenters": "Loading cost centers…",
+    "files": {
+      "title": "Attachments",
+      "add": "Add attachments",
+      "hint": "PDF, JPEG, PNG or WebP, at most 20 MB per file and {{max}} files. You can also drop files here.",
+      "remove": "Remove attachment {{name}}",
+      "wrongType": "{{name}}: only PDF, JPEG, PNG and WebP files can be attached.",
+      "tooLarge": "{{name}}: the file is larger than 20 MB.",
+      "tooMany": "{{name}}: an entry can have at most {{max}} files.",
+      "kb": "{{size}} KB",
+      "mb": "{{size}} MB"
+    }
   },
   "suppliers": {
     "title": "Suppliers",

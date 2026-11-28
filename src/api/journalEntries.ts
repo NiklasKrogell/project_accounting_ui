@@ -6,6 +6,7 @@ import type {
   ListMeta,
   UpdateJournalEntryInput,
 } from '../types/journal';
+import type { StoredFile } from '../types/file';
 
 function toQueryString(filter: JournalEntryListFilter): string {
   const params = new URLSearchParams();
@@ -25,8 +26,17 @@ export const journalEntriesApi = {
   list: (filter: JournalEntryListFilter = {}) =>
     apiWithMeta<JournalEntry[], ListMeta>(`/api/journal-entries${toQueryString(filter)}`),
   get: (id: string) => api<JournalEntry>(`/api/journal-entries/${id}`),
-  create: (input: CreateJournalEntryInput) =>
-    api<JournalEntry>('/api/journal-entries', { method: 'POST', body: input }),
+  // With files (the voucher's documents), the entry and its files are sent in
+  // one multipart request and stored together, or not at all.
+  create: (input: CreateJournalEntryInput, files: File[] = []) => {
+    if (files.length === 0) {
+      return api<JournalEntry>('/api/journal-entries', { method: 'POST', body: input });
+    }
+    const body = new FormData();
+    body.append('entry', JSON.stringify(input));
+    for (const file of files) body.append('files', file);
+    return api<JournalEntry & { files: StoredFile[] }>('/api/journal-entries', { method: 'POST', body });
+  },
   update: (id: string, input: UpdateJournalEntryInput) =>
     api<JournalEntry>(`/api/journal-entries/${id}`, { method: 'PUT', body: input }),
   remove: (id: string) => api<void>(`/api/journal-entries/${id}`, { method: 'DELETE' }),

@@ -34,6 +34,7 @@ import { VOUCHER_TYPES } from '../../types/journal';
 import { formatCurrency } from '../../lib/format';
 import { amountText, parseAmount, toCents } from '../../lib/amount';
 import { VAT_RATES, formatVatRate, vatCents, vatCentsInGross } from '../../lib/vat';
+import EntryAttachments from './EntryAttachments';
 
 const MAX_LINES = 100;
 
@@ -214,6 +215,10 @@ export default function JournalEntryForm({ target, onCancel, onSaved, children }
   // A saved entry's lines can be shown only once the accounts and cost centers
   // they point at have loaded.
   const [linesReady, setLinesReady] = useState(editedEntry === null);
+
+  // The documents of a new entry, sent with it when it is saved. A saved
+  // entry's files are not handled by this form.
+  const [files, setFiles] = useState<File[]>([]);
 
   const [busy, setBusy] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -441,16 +446,19 @@ export default function JournalEntryForm({ target, onCancel, onSaved, children }
       const entry =
         mountedFor.mode === 'edit'
           ? await journalEntriesApi.update(mountedFor.entry.id, input)
-          : await journalEntriesApi.create({
-              voucherType,
-              ...input,
-              ...(mountedFor.initial?.bankStatementId
-                ? { bankStatementId: mountedFor.initial.bankStatementId }
-                : {}),
-              ...(mountedFor.initial?.bankStatementLineId
-                ? { bankStatementLineId: mountedFor.initial.bankStatementLineId }
-                : {}),
-            });
+          : await journalEntriesApi.create(
+              {
+                voucherType,
+                ...input,
+                ...(mountedFor.initial?.bankStatementId
+                  ? { bankStatementId: mountedFor.initial.bankStatementId }
+                  : {}),
+                ...(mountedFor.initial?.bankStatementLineId
+                  ? { bankStatementLineId: mountedFor.initial.bankStatementLineId }
+                  : {}),
+              },
+              files,
+            );
       onSaved?.(entry);
     } catch (err) {
       setSubmitError((err as Error).message);
@@ -732,6 +740,7 @@ export default function JournalEntryForm({ target, onCancel, onSaved, children }
           {t('journalEntry.vat.payable')}: {formatCurrency(vatSummary.payable / 100, lang)}
         </Typography>
       )}
+      {editedEntry === null && <EntryAttachments files={files} onChange={setFiles} disabled={busy} />}
     </>
   );
 

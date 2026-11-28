@@ -22,11 +22,19 @@ export type NavTab =
 export const SETTINGS_PATH = '/settings';
 export const BANK_STATEMENTS_PATH = '/accounting/bank-statements';
 export const PURCHASE_INVOICES_PATH = '/purchases/invoices';
+export const SUPPLIERS_PATH = '/purchases/suppliers';
+export const SALES_INVOICES_PATH = '/sales/invoices';
+export const NEW_SALES_INVOICE_PATH = '/sales/invoices/new';
+export const CUSTOMERS_PATH = '/sales/customers';
 
 // Pages laid out as panes that scroll on their own. Layout gives them the
 // whole area under the tabs, bound to the height of the window, instead of
 // the centered content column.
-export const WINDOW_FILLING_PATHS: string[] = [BANK_STATEMENTS_PATH, PURCHASE_INVOICES_PATH];
+export const WINDOW_FILLING_PATHS: string[] = [
+  BANK_STATEMENTS_PATH,
+  PURCHASE_INVOICES_PATH,
+  SALES_INVOICES_PATH,
+];
 
 // Single extensibility point for the tab bar: add new tabs and menu items here.
 export const NAV_TABS: NavTab[] = [
@@ -51,9 +59,20 @@ export const NAV_TABS: NavTab[] = [
     items: [
       { labelKey: 'nav.newPurchaseInvoice', action: 'newPurchaseInvoice', minRole: 'LEDGER' },
       { labelKey: 'nav.purchaseInvoices', path: PURCHASE_INVOICES_PATH },
+      { labelKey: 'nav.suppliers', path: SUPPLIERS_PATH },
     ],
   },
-  { kind: 'menu', labelKey: 'nav.sales', value: '/sales', items: [] },
+  {
+    kind: 'menu',
+    labelKey: 'nav.sales',
+    value: '/sales',
+    items: [
+      // A page of its own, not a dialog: the invoice has a table of rows.
+      { labelKey: 'nav.newSalesInvoice', path: NEW_SALES_INVOICE_PATH, minRole: 'LEDGER' },
+      { labelKey: 'nav.salesInvoices', path: SALES_INVOICES_PATH },
+      { labelKey: 'nav.customers', path: CUSTOMERS_PATH },
+    ],
+  },
   {
     kind: 'menu',
     labelKey: 'nav.reports',

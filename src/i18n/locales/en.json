@@ -33,9 +33,13 @@
     "bankStatements": "Bank statements",
     "newPurchaseInvoice": "New purchase invoice",
     "purchaseInvoices": "Purchase invoices",
+    "suppliers": "Suppliers",
     "incomeStatement": "Income statement",
     "balanceSheet": "Balance sheet",
-    "settings": "Settings"
+    "settings": "Settings",
+    "newSalesInvoice": "New sales invoice",
+    "salesInvoices": "Sales invoices",
+    "customers": "Customers"
   },
   "settings": {
     "title": "Settings",
@@ -283,7 +287,10 @@
         "accountHint": "The account the bank account's transactions are booked on. The accounts of the balance sheet item Cash in hand and at banks can be picked.",
         "noAccounts": "No accounts under the balance sheet item Cash in hand and at banks.",
         "submit": "Save",
-        "submitting": "Saving…"
+        "submitting": "Saving…",
+        "bic": "BIC",
+        "bicHint": "Copied onto the sales invoices paid to this account",
+        "bicInvalid": "The BIC is not in a valid form"
       }
     }
   },
@@ -515,15 +522,39 @@
     "loadingCostCenters": "Loading cost centers…"
   },
   "suppliers": {
-    "quickDialog": {
-      "title": "New supplier",
+    "title": "Suppliers",
+    "newButton": "New supplier",
+    "readOnlyNote": "You can view suppliers. Adding and editing them requires at least the ledger clerk role.",
+    "search": "Search",
+    "searchHint": "Name, business ID, VAT number, email, phone or city",
+    "empty": "No suppliers yet.",
+    "noMatches": "No suppliers match the search.",
+    "rowsPerPage": "Suppliers per page",
+    "displayedRows": "{{from}}–{{to}} of {{count}}",
+    "columns": {
+      "name": "Name",
+      "businessId": "Business ID",
+      "vatNumber": "VAT number",
+      "city": "City",
+      "email": "Email"
+    },
+    "fields": {
       "name": "Name",
       "country": "Country",
       "countryHint": "Two-letter country code, e.g. FI, SE, DE",
       "businessId": "Business ID",
       "vatNumber": "VAT number",
+      "email": "Email",
+      "phone": "Phone",
+      "streetAddress": "Street address",
+      "postalCode": "Postal code",
+      "city": "City",
       "iban": "IBAN",
       "bic": "BIC",
+      "defaultAccount": "Default account",
+      "defaultVatRate": "Default VAT rate"
+    },
+    "errors": {
       "nameRequired": "Required",
       "countryInvalid": "Enter a two-letter country code, e.g. FI",
       "businessIdInvalid": "The business ID is not valid: check the digits",
@@ -531,7 +562,42 @@
       "vatNumberMismatch": "The VAT number of this business ID is {{expected}}",
       "ibanInvalid": "The IBAN is not valid: check the digits",
       "bicInvalid": "The BIC is not in the right form",
+      "emailInvalid": "The email address is not in the right form",
       "duplicateBusinessId": "A supplier with this business ID already exists.",
+      "hasInvoices": "The supplier has purchase invoices, so it can't be deleted."
+    },
+    "detail": {
+      "back": "Back to suppliers",
+      "notFound": "Supplier not found.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleting": "Deleting…",
+      "confirmDelete": "Delete the supplier {{name}}?",
+      "cannotDelete": "A supplier with purchase invoices can't be deleted.",
+      "details": "Details",
+      "contact": "Contact details",
+      "address": "Address",
+      "bank": "Bank details",
+      "defaults": "Defaults for new invoices",
+      "noDefault": "No default",
+      "invoices": "Purchase invoices",
+      "noInvoices": "The supplier has no purchase invoices."
+    },
+    "dialog": {
+      "createTitle": "New supplier",
+      "editTitle": "Edit supplier",
+      "basics": "Basic details",
+      "contact": "Contact details",
+      "bank": "Bank details",
+      "defaults": "Defaults",
+      "defaultsHint": "Prefilled on new purchase invoices and their rows.",
+      "noDefaultVatRate": "No default",
+      "vatNotRegistered": "The company is not VAT-registered, so the default VAT rate is not used.",
+      "submit": "Save",
+      "submitting": "Saving…"
+    },
+    "quickDialog": {
+      "title": "New supplier",
       "submit": "Add supplier",
       "submitting": "Adding…"
     }
@@ -822,5 +888,255 @@
       "closeYearBlocked": "Close all accounting periods before closing the fiscal year."
     },
     "confirmDelete": "Delete fiscal year {{range}}? This cannot be undone."
+  },
+  "customers": {
+    "title": "Customers",
+    "newButton": "New customer",
+    "readOnlyNote": "You can view customers. Adding and editing them requires at least the ledger clerk role.",
+    "search": "Search",
+    "searchHint": "Name, business ID, VAT number, email, phone or city",
+    "empty": "No customers yet.",
+    "noMatches": "No customers match the search.",
+    "rowsPerPage": "Customers per page",
+    "displayedRows": "{{from}}–{{to}} of {{count}}",
+    "columns": {
+      "name": "Name",
+      "businessId": "Business ID",
+      "vatNumber": "VAT number",
+      "city": "City",
+      "email": "Email"
+    },
+    "fields": {
+      "name": "Name",
+      "country": "Country",
+      "countryHint": "Two-letter country code, e.g. FI, SE, DE",
+      "businessId": "Business ID",
+      "vatNumber": "VAT number",
+      "email": "Email",
+      "phone": "Phone",
+      "streetAddress": "Street address",
+      "postalCode": "Postal code",
+      "city": "City",
+      "eInvoiceAddress": "E-invoice address",
+      "eInvoiceOperator": "Operator code",
+      "paymentTermDays": "Payment term (days)",
+      "paymentTermHint": "Empty: the invoicing settings' default"
+    },
+    "errors": {
+      "nameRequired": "Required",
+      "countryInvalid": "Enter a two-letter country code, e.g. FI",
+      "businessIdInvalid": "The business ID is not valid: check the digits",
+      "vatNumberInvalid": "The VAT number is not in a valid form",
+      "vatNumberMismatch": "The VAT number of this business ID is {{expected}}",
+      "emailInvalid": "The email address is not in a valid form",
+      "termInvalid": "Enter 0–365 days",
+      "duplicateBusinessId": "A customer with this business ID already exists.",
+      "hasInvoices": "The customer has sales invoices and cannot be deleted."
+    },
+    "detail": {
+      "back": "Back to customers",
+      "notFound": "Customer not found.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleting": "Deleting…",
+      "confirmDelete": "Delete the customer {{name}}?",
+      "cannotDelete": "A customer with sales invoices cannot be deleted.",
+      "details": "Details",
+      "contact": "Contact details",
+      "address": "Address",
+      "invoicing": "Invoicing",
+      "defaultTerm": "The invoicing settings' default",
+      "days": "{{count}} days",
+      "invoices": "Sales invoices",
+      "noInvoices": "The customer has no sales invoices.",
+      "newInvoice": "New invoice"
+    },
+    "dialog": {
+      "createTitle": "New customer",
+      "editTitle": "Edit customer",
+      "basics": "Basic details",
+      "contact": "Contact details",
+      "invoicing": "Invoicing",
+      "invoicingHint": "The payment term prefills the customer's new invoices. The e-invoice address is kept for e-invoicing later.",
+      "submit": "Save",
+      "submitting": "Saving…"
+    },
+    "quickDialog": {
+      "title": "New customer",
+      "submit": "Add customer",
+      "submitting": "Adding…"
+    }
+  },
+  "salesInvoices": {
+    "title": "Sales invoices",
+    "empty": "No sales invoices yet.",
+    "noMatches": "No sales invoices match the filters.",
+    "rowsPerPage": "Invoices per page",
+    "displayedRows": "{{from}}–{{to}} of {{count}}",
+    "creditNoteTag": "Credit",
+    "filters": {
+      "title": "Filters",
+      "search": "Search",
+      "searchHint": "Invoice number, customer, reference or amount",
+      "status": "Status",
+      "kind": "Kind",
+      "kindAll": "All",
+      "kindInvoice": "Invoices",
+      "kindCreditNote": "Credit notes",
+      "invoiceDate": "Invoice date",
+      "dueDate": "Due date",
+      "from": "From",
+      "to": "To",
+      "clear": "Clear filters"
+    },
+    "columns": {
+      "invoiceNumber": "Invoice number",
+      "customer": "Customer",
+      "invoiceDate": "Invoice date",
+      "dueDate": "Due date",
+      "paymentReference": "Reference",
+      "totalAmount": "Amount",
+      "status": "Status"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "SENT": "Sent",
+      "PAID": "Paid",
+      "CREDITED": "Credited"
+    },
+    "vatReason": {
+      "REVERSE_CHARGE_FI": "Reverse charge (Finland)",
+      "EU_GOODS": "Intra-EU supply of goods",
+      "EU_SERVICES": "Services to another EU country",
+      "EXPORT": "Export outside the EU",
+      "EXEMPT": "VAT-exempt sale"
+    },
+    "page": {
+      "back": "Back to sales invoices",
+      "notFound": "Invoice not found.",
+      "newTitle": "New sales invoice",
+      "draftTitle": "Sales invoice (draft)",
+      "creditNoteDraftTitle": "Credit note (draft)",
+      "invoiceTitle": "Sales invoice {{number}}",
+      "creditNoteTitle": "Credit note {{number}}",
+      "creditsInvoice": "Credits invoice",
+      "readOnlyNote": "You can view invoices. Writing them requires at least the ledger clerk role.",
+      "details": "Invoice details",
+      "customer": "Customer",
+      "addCustomer": "Add a new customer",
+      "addCustomerNamed": "Add a new customer \"{{name}}\"",
+      "invoiceDate": "Invoice date",
+      "deliveryDate": "Delivery date",
+      "paymentTermDays": "Payment term (days)",
+      "dueDate": "Due date",
+      "penaltyInterestRate": "Penalty interest %",
+      "bankAccount": "Bank account",
+      "noBankAccount": "No bank account",
+      "buyerReference": "Customer's reference",
+      "description": "Additional information",
+      "rows": "Rows",
+      "vatNotRegistered": "The company is not VAT-registered, so the rows carry no VAT.",
+      "columns": {
+        "description": "Description",
+        "quantity": "Qty",
+        "unit": "Unit",
+        "unitPrice": "Unit price (excl. VAT)",
+        "discountPercent": "Disc. %",
+        "vatRate": "VAT %",
+        "vatReason": "VAT basis",
+        "account": "Account",
+        "costCenter": "Cost center",
+        "net": "Net",
+        "vat": "VAT"
+      },
+      "addRow": "Add row",
+      "removeRow": "Remove row",
+      "noRows": "The invoice has no rows.",
+      "totals": {
+        "net": "Total excl. VAT",
+        "vatAt": "VAT {{rate}}",
+        "vat": "VAT total",
+        "gross": "Total"
+      },
+      "errors": {
+        "required": "Required",
+        "numberInvalid": "Enter a number, e.g. 1,5",
+        "tooManyDecimals": "At most {{count}} decimals",
+        "notPositive": "Must be greater than 0",
+        "discountInvalid": "Enter 0–100",
+        "amountZero": "The row's amount is 0",
+        "reasonRequired": "Pick a basis",
+        "termInvalid": "Enter 0–365 days",
+        "penaltyInvalid": "Enter 0–100",
+        "noRowsToSend": "Add at least one row to the invoice before sending it."
+      },
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "send": "Send",
+      "sending": "Sending…",
+      "delete": "Delete draft",
+      "deleting": "Deleting…",
+      "confirmDelete": "Delete the invoice draft?",
+      "discardConfirm": "The invoice has unsaved changes. Discard them?",
+      "sendDialog": {
+        "title": "Send the invoice?",
+        "body": "The invoice gets the next invoice number and a reference number, and the sale is booked on the invoice date {{date}}. A sent invoice can no longer be edited or deleted; it is corrected with a credit note.",
+        "bodyCreditNote": "The credit note gets the next invoice number, and the credit is booked on {{date}}. A sent credit note can no longer be edited or deleted.",
+        "confirm": "Send"
+      }
+    },
+    "view": {
+      "invoiceNumber": "Invoice number",
+      "paymentReference": "Reference",
+      "buyer": "Buyer",
+      "seller": "Seller",
+      "payment": "Payment details",
+      "iban": "IBAN",
+      "bic": "BIC",
+      "sentOn": "Sent {{date}}",
+      "paidOn": "Paid {{date}}",
+      "voucher": "Entry",
+      "openJournal": "Journal",
+      "creditNotes": "Credit notes",
+      "credited": "Credited {{credited}} of {{total}}",
+      "draft": "draft",
+      "markPaid": "Mark paid",
+      "unmarkPaid": "Remove paid mark",
+      "credit": "Credit",
+      "paidDialog": {
+        "title": "Mark paid",
+        "body": "The mark books nothing: the payment is booked from the bank statement.",
+        "paymentDate": "Payment date",
+        "confirm": "Mark"
+      },
+      "creditDialog": {
+        "title": "New credit note",
+        "body": "A draft credit note is made with the invoice's rows. You can edit it, say to credit only part, before sending it.",
+        "invoiceDate": "Credit note date",
+        "confirm": "Make credit note"
+      }
+    }
+  },
+  "invoicingSettings": {
+    "title": "Invoicing",
+    "readOnlyNote": "You can view the invoicing settings. Changing them requires at least the accountant role; changing the receivables account the ledger clerk role.",
+    "defaults": "Defaults for new invoices",
+    "defaultPaymentTermDays": "Payment term (days)",
+    "penaltyInterestRate": "Penalty interest %",
+    "penaltyInterestHint": "The statutory penalty interest rate changes every six months.",
+    "defaultBankAccount": "Bank account",
+    "noBankAccount": "No default",
+    "numbering": "Invoice numbers",
+    "nextInvoiceNumber": "Next invoice number",
+    "nextInvoiceNumberHint": "Invoices and credit notes get a running number when sent. At least 100, and a number already used cannot be given again.",
+    "accounting": "Accounting",
+    "receivablesAccount": "Trade receivables account",
+    "receivablesHint": "A sent invoice's total is booked on this account. Invoices can't be sent without it.",
+    "errors": {
+      "termInvalid": "Enter 0–365 days",
+      "penaltyInvalid": "Enter 0–100",
+      "numberInvalid": "Enter a whole number, at least 100"
+    }
   }
 }

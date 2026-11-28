@@ -166,6 +166,13 @@ export interface TradePayablesAccount {
   tradePayablesAccountId: string | null;
 }
 
+// The account a sent sales invoice debits its gross total to
+// (Myyntisaamiset). Null until the company has picked one; sending an invoice
+// is refused without it.
+export interface TradeReceivablesAccount {
+  tradeReceivablesAccountId: string | null;
+}
+
 export interface Account {
   id: string;
   // Account number is a per-company string (e.g. '1900'), not a numeric id.

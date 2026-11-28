@@ -14,7 +14,7 @@ import {
 import { bankAccountsApi } from '../../../api/bankAccounts';
 import type { Account } from '../../../types/account';
 import type { BankAccount } from '../../../types/bankAccount';
-import { formatIban, isValidIban, normalizeIban } from '../../../lib/iban';
+import { formatIban, isValidBic, isValidIban, normalizeBic, normalizeIban } from '../../../lib/iban';
 
 // What the dialog is open for: a new bank account, or an existing one to edit.
 export type BankAccountDialogTarget = { mode: 'create' } | { mode: 'edit'; bankAccount: BankAccount };
@@ -31,14 +31,17 @@ interface BankAccountDialogProps {
 const accountLabel = (a: Account) => `${a.number} ${a.name}`;
 
 // Create/edit dialog for a bank account. The IBAN is checked here the same way
-// the backend checks it, so a typo is pointed out at the field. Whether the
-// bank account is in use is not changed here.
+// the backend checks it, so a typo is pointed out at the field, and the
+// optional BIC (copied onto the sales invoices paid to the account) by its
+// shape. Whether the bank account is in use is not changed here.
 export function BankAccountDialog({ target, accounts, onClose, onSaved }: BankAccountDialogProps) {
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const [iban, setIban] = useState('');
   // The IBAN error is held back until the field has been left once.
   const [ibanTouched, setIbanTouched] = useState(false);
+  const [bic, setBic] = useState('');
+  const [bicTouched, setBicTouched] = useState(false);
   const [accountId, setAccountId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,6 +52,8 @@ export function BankAccountDialog({ target, accounts, onClose, onSaved }: BankAc
     setName(target.mode === 'edit' ? target.bankAccount.name : '');
     setIban(target.mode === 'edit' ? formatIban(target.bankAccount.iban) : '');
     setIbanTouched(false);
+    setBic(target.mode === 'edit' ? (target.bankAccount.bic ?? '') : '');
+    setBicTouched(false);
     setAccountId(target.mode === 'edit' ? target.bankAccount.accountId : null);
     setError(null);
     setBusy(false);
@@ -56,6 +61,8 @@ export function BankAccountDialog({ target, accounts, onClose, onSaved }: BankAc
 
   const normalizedIban = normalizeIban(iban);
   const ibanValid = isValidIban(normalizedIban);
+  const normalizedBic = normalizeBic(bic);
+  const bicValid = normalizedBic === '' || isValidBic(normalizedBic);
   const account = accounts?.find((a) => a.id === accountId) ?? null;
   // Only the accounts of the balance sheet item "Rahat ja pankkisaamiset" are
   // offered. A bank account linked to some other account before keeps showing
@@ -66,10 +73,16 @@ export function BankAccountDialog({ target, accounts, onClose, onSaved }: BankAc
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!target || !account || !ibanValid) return;
+    if (!target || !account || !ibanValid || !bicValid) return;
     setBusy(true);
     setError(null);
-    const input = { name: name.trim(), iban: normalizedIban, accountId: account.id };
+    // The BIC is always sent, so clearing it in an edit clears it.
+    const input = {
+      name: name.trim(),
+      iban: normalizedIban,
+      bic: normalizedBic || null,
+      accountId: account.id,
+    };
     try {
       if (target.mode === 'edit') await bankAccountsApi.update(target.bankAccount.id, input);
       else await bankAccountsApi.create(input);
@@ -82,6 +95,7 @@ export function BankAccountDialog({ target, accounts, onClose, onSaved }: BankAc
   }
 
   const showIbanError = ibanTouched && normalizedIban.length > 0 && !ibanValid;
+  const showBicError = bicTouched && !bicValid;
 
   return (
     <Dialog open={target !== null} onClose={onClose} maxWidth="xs" fullWidth>
@@ -120,6 +134,20 @@ export function BankAccountDialog({ target, accounts, onClose, onSaved }: BankAc
               helperText={showIbanError ? t('bankSettings.accounts.dialog.ibanInvalid') : undefined}
               slotProps={{ htmlInput: { maxLength: 50, autoCapitalize: 'characters', spellCheck: false } }}
             />
+            <TextField
+              label={t('bankSettings.accounts.dialog.bic')}
+              value={bic}
+              onChange={(e) => setBic(e.target.value)}
+              onBlur={() => setBicTouched(true)}
+              fullWidth
+              error={showBicError}
+              helperText={
+                showBicError
+                  ? t('bankSettings.accounts.dialog.bicInvalid')
+                  : t('bankSettings.accounts.dialog.bicHint')
+              }
+              slotProps={{ htmlInput: { maxLength: 11, autoCapitalize: 'characters', spellCheck: false } }}
+            />
             <Autocomplete
               options={accountOptions}
               noOptionsText={t('bankSettings.accounts.dialog.noAccounts')}
@@ -146,7 +174,7 @@ export function BankAccountDialog({ target, accounts, onClose, onSaved }: BankAc
           <Button
             type="submit"
             variant="contained"
-            disabled={busy || name.trim().length === 0 || !ibanValid || account === null}
+            disabled={busy || name.trim().length === 0 || !ibanValid || !bicValid || account === null}
           >
             {busy
               ? t('bankSettings.accounts.dialog.submitting')

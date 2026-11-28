@@ -52,7 +52,7 @@ let onSaved: jest.Mock;
 beforeEach(() => {
   onClose = jest.fn();
   onSaved = jest.fn();
-  jest.mocked(suppliersApi.list).mockResolvedValue([CAFE, PAPER]);
+  jest.mocked(suppliersApi.list).mockResolvedValue({ data: [CAFE, PAPER], meta: { total: 2, take: null, skip: 0 } });
   jest.mocked(purchaseInvoicesApi.create).mockResolvedValue(SAVED);
   const pdf: PdfDocumentHandle = {
     pageCount: 1,

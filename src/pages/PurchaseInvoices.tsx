@@ -15,21 +15,13 @@ import {
   type PurchaseInvoiceSort,
 } from '../components/PurchaseInvoices/PurchaseInvoiceTable';
 import type { PurchaseInvoice } from '../types/purchaseInvoice';
+import { useDebounced } from '../lib/useDebounced';
 
 // The newest invoices first until a column is picked.
 const DEFAULT_SORT: PurchaseInvoiceSort = { field: 'invoiceDate', order: 'desc' };
 
 // How long typing in the search may pause before the list is loaded again.
 const SEARCH_DELAY_MS = 300;
-
-function useDebounced<T>(value: T, delayMs: number): T {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delayMs);
-    return () => clearTimeout(timer);
-  }, [value, delayMs]);
-  return debounced;
-}
 
 // Purchase invoices (ostolaskut): the filters in a pane on the left edge and
 // the company's invoices beside it, filtered, sorted and paged by the server.

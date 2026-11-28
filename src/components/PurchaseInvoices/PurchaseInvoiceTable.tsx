@@ -49,6 +49,8 @@ interface PurchaseInvoiceTableProps {
   // Shown when the page has no invoices.
   emptyText: string;
   lang: string;
+  // On a supplier's own page every invoice is that supplier's.
+  hideSupplier?: boolean;
 }
 
 // The purchase invoices a page at a time, sorted by the server: a click on a
@@ -65,8 +67,10 @@ export function PurchaseInvoiceTable({
   onSortChange,
   emptyText,
   lang,
+  hideSupplier = false,
 }: PurchaseInvoiceTableProps) {
   const { t } = useTranslation();
+  const columns = hideSupplier ? COLUMNS.filter(({ field }) => field !== 'supplier') : COLUMNS;
 
   const handleSort = (field: PurchaseInvoiceSortField) => {
     onSortChange(
@@ -90,7 +94,7 @@ export function PurchaseInvoiceTable({
             <Table size="small" stickyHeader>
               <TableHead>
                 <TableRow>
-                  {COLUMNS.map(({ field, align }) => {
+                  {columns.map(({ field, align }) => {
                     const active = sort.field === field;
                     return (
                       <TableCell
@@ -115,7 +119,9 @@ export function PurchaseInvoiceTable({
                 {invoices.map((invoice) => (
                   <TableRow key={invoice.id} hover>
                     <TableCell sx={{ wordBreak: 'break-word' }}>{invoice.invoiceNumber}</TableCell>
-                    <TableCell sx={{ wordBreak: 'break-word' }}>{invoice.supplier.name}</TableCell>
+                    {!hideSupplier && (
+                      <TableCell sx={{ wordBreak: 'break-word' }}>{invoice.supplier.name}</TableCell>
+                    )}
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>
                       {formatDate(invoice.invoiceDate, lang)}
                     </TableCell>

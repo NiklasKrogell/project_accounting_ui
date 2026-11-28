@@ -128,8 +128,8 @@ function NewPurchaseInvoiceContent({ onDirtyChange, onCancel, onSaved }: Content
     let stale = false;
     suppliersApi
       .list()
-      .then((list) => {
-        if (!stale) setSuppliers(list);
+      .then(({ data }) => {
+        if (!stale) setSuppliers(data);
       })
       .catch((err) => {
         if (!stale) setError((err as Error).message);

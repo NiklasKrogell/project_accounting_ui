@@ -33,9 +33,13 @@
     "bankStatements": "Tiliotteet",
     "newPurchaseInvoice": "Uusi ostolasku",
     "purchaseInvoices": "Ostolaskut",
+    "suppliers": "Toimittajat",
     "incomeStatement": "Tuloslaskelma",
     "balanceSheet": "Tase",
-    "settings": "Asetukset"
+    "settings": "Asetukset",
+    "newSalesInvoice": "Uusi myyntilasku",
+    "salesInvoices": "Myyntilaskut",
+    "customers": "Asiakkaat"
   },
   "settings": {
     "title": "Asetukset",
@@ -283,7 +287,10 @@
         "accountHint": "Tili, jolle pankkitilin tapahtumat kirjataan. Valittavissa ovat taseen erän Rahat ja pankkisaamiset tilit.",
         "noAccounts": "Ei tilejä taseen erässä Rahat ja pankkisaamiset.",
         "submit": "Tallenna",
-        "submitting": "Tallennetaan…"
+        "submitting": "Tallennetaan…",
+        "bic": "BIC",
+        "bicHint": "Kopioidaan tälle tilille maksettaville myyntilaskuille",
+        "bicInvalid": "BIC ei ole oikean muotoinen"
       }
     }
   },
@@ -515,15 +522,39 @@
     "loadingCostCenters": "Ladataan kustannuspaikkoja…"
   },
   "suppliers": {
-    "quickDialog": {
-      "title": "Uusi toimittaja",
+    "title": "Toimittajat",
+    "newButton": "Uusi toimittaja",
+    "readOnlyNote": "Voit tarkastella toimittajia. Lisääminen ja muokkaaminen vaativat vähintään reskontranhoitajan roolin.",
+    "search": "Hae",
+    "searchHint": "Nimi, Y-tunnus, ALV-numero, sähköposti, puhelin tai kunta",
+    "empty": "Ei toimittajia vielä.",
+    "noMatches": "Hakua vastaavia toimittajia ei löytynyt.",
+    "rowsPerPage": "Toimittajia sivulla",
+    "displayedRows": "{{from}}–{{to}} / {{count}}",
+    "columns": {
+      "name": "Nimi",
+      "businessId": "Y-tunnus",
+      "vatNumber": "ALV-numero",
+      "city": "Kunta",
+      "email": "Sähköposti"
+    },
+    "fields": {
       "name": "Nimi",
       "country": "Maa",
       "countryHint": "Maakoodi kahdella kirjaimella, esim. FI, SE, DE",
       "businessId": "Y-tunnus",
       "vatNumber": "ALV-numero",
+      "email": "Sähköposti",
+      "phone": "Puhelin",
+      "streetAddress": "Katuosoite",
+      "postalCode": "Postinumero",
+      "city": "Kunta",
       "iban": "IBAN",
       "bic": "BIC",
+      "defaultAccount": "Oletustili",
+      "defaultVatRate": "Oletus-ALV"
+    },
+    "errors": {
       "nameRequired": "Pakollinen tieto",
       "countryInvalid": "Anna maakoodi kahdella kirjaimella, esim. FI",
       "businessIdInvalid": "Y-tunnus ei ole oikein: tarkista numerot",
@@ -531,7 +562,42 @@
       "vatNumberMismatch": "Y-tunnuksen mukainen ALV-numero on {{expected}}",
       "ibanInvalid": "IBAN ei ole oikein: tarkista numerot",
       "bicInvalid": "BIC ei ole oikean muotoinen",
+      "emailInvalid": "Sähköpostiosoite ei ole oikean muotoinen",
       "duplicateBusinessId": "Toimittaja tällä Y-tunnuksella on jo olemassa.",
+      "hasInvoices": "Toimittajalla on ostolaskuja, joten sitä ei voi poistaa."
+    },
+    "detail": {
+      "back": "Takaisin toimittajiin",
+      "notFound": "Toimittajaa ei löytynyt.",
+      "edit": "Muokkaa",
+      "delete": "Poista",
+      "deleting": "Poistetaan…",
+      "confirmDelete": "Poistetaanko toimittaja {{name}}?",
+      "cannotDelete": "Toimittajaa, jolla on ostolaskuja, ei voi poistaa.",
+      "details": "Tiedot",
+      "contact": "Yhteystiedot",
+      "address": "Osoite",
+      "bank": "Pankkitiedot",
+      "defaults": "Oletukset uusille laskuille",
+      "noDefault": "Ei oletusta",
+      "invoices": "Ostolaskut",
+      "noInvoices": "Toimittajalla ei ole ostolaskuja."
+    },
+    "dialog": {
+      "createTitle": "Uusi toimittaja",
+      "editTitle": "Muokkaa toimittajaa",
+      "basics": "Perustiedot",
+      "contact": "Yhteystiedot",
+      "bank": "Pankkitiedot",
+      "defaults": "Oletukset",
+      "defaultsHint": "Esitäytetään uusille ostolaskuille ja niiden riveille.",
+      "noDefaultVatRate": "Ei oletusta",
+      "vatNotRegistered": "Yritys ei ole arvonlisäverovelvollinen, joten oletus-ALV:ta ei käytetä.",
+      "submit": "Tallenna",
+      "submitting": "Tallennetaan…"
+    },
+    "quickDialog": {
+      "title": "Uusi toimittaja",
       "submit": "Lisää toimittaja",
       "submitting": "Lisätään…"
     }
@@ -822,5 +888,255 @@
       "closeYearBlocked": "Sulje kaikki kirjanpitokaudet ennen tilikauden sulkemista."
     },
     "confirmDelete": "Poistetaanko tilikausi {{range}}? Tätä ei voi perua."
+  },
+  "customers": {
+    "title": "Asiakkaat",
+    "newButton": "Uusi asiakas",
+    "readOnlyNote": "Voit tarkastella asiakkaita. Lisääminen ja muokkaaminen vaativat vähintään reskontranhoitajan roolin.",
+    "search": "Hae",
+    "searchHint": "Nimi, Y-tunnus, ALV-numero, sähköposti, puhelin tai kunta",
+    "empty": "Ei asiakkaita vielä.",
+    "noMatches": "Hakua vastaavia asiakkaita ei löytynyt.",
+    "rowsPerPage": "Asiakkaita sivulla",
+    "displayedRows": "{{from}}–{{to}} / {{count}}",
+    "columns": {
+      "name": "Nimi",
+      "businessId": "Y-tunnus",
+      "vatNumber": "ALV-numero",
+      "city": "Kunta",
+      "email": "Sähköposti"
+    },
+    "fields": {
+      "name": "Nimi",
+      "country": "Maa",
+      "countryHint": "Maakoodi kahdella kirjaimella, esim. FI, SE, DE",
+      "businessId": "Y-tunnus",
+      "vatNumber": "ALV-numero",
+      "email": "Sähköposti",
+      "phone": "Puhelin",
+      "streetAddress": "Katuosoite",
+      "postalCode": "Postinumero",
+      "city": "Kunta",
+      "eInvoiceAddress": "Verkkolaskuosoite",
+      "eInvoiceOperator": "Välittäjätunnus",
+      "paymentTermDays": "Maksuehto (pv)",
+      "paymentTermHint": "Tyhjä: laskutusasetusten oletus"
+    },
+    "errors": {
+      "nameRequired": "Pakollinen tieto",
+      "countryInvalid": "Anna maakoodi kahdella kirjaimella, esim. FI",
+      "businessIdInvalid": "Y-tunnus ei ole oikein: tarkista numerot",
+      "vatNumberInvalid": "ALV-numero ei ole oikean muotoinen",
+      "vatNumberMismatch": "Y-tunnuksen mukainen ALV-numero on {{expected}}",
+      "emailInvalid": "Sähköpostiosoite ei ole oikean muotoinen",
+      "termInvalid": "Anna päivien määrä 0–365",
+      "duplicateBusinessId": "Asiakas tällä Y-tunnuksella on jo olemassa.",
+      "hasInvoices": "Asiakkaalla on myyntilaskuja, joten sitä ei voi poistaa."
+    },
+    "detail": {
+      "back": "Takaisin asiakkaisiin",
+      "notFound": "Asiakasta ei löytynyt.",
+      "edit": "Muokkaa",
+      "delete": "Poista",
+      "deleting": "Poistetaan…",
+      "confirmDelete": "Poistetaanko asiakas {{name}}?",
+      "cannotDelete": "Asiakasta, jolla on myyntilaskuja, ei voi poistaa.",
+      "details": "Tiedot",
+      "contact": "Yhteystiedot",
+      "address": "Osoite",
+      "invoicing": "Laskutus",
+      "defaultTerm": "Laskutusasetusten oletus",
+      "days": "{{count}} pv",
+      "invoices": "Myyntilaskut",
+      "noInvoices": "Asiakkaalla ei ole myyntilaskuja.",
+      "newInvoice": "Uusi lasku"
+    },
+    "dialog": {
+      "createTitle": "Uusi asiakas",
+      "editTitle": "Muokkaa asiakasta",
+      "basics": "Perustiedot",
+      "contact": "Yhteystiedot",
+      "invoicing": "Laskutus",
+      "invoicingHint": "Maksuehto esitäytetään asiakkaan uusille laskuille. Verkkolaskuosoite talletetaan myöhempää verkkolaskutusta varten.",
+      "submit": "Tallenna",
+      "submitting": "Tallennetaan…"
+    },
+    "quickDialog": {
+      "title": "Uusi asiakas",
+      "submit": "Lisää asiakas",
+      "submitting": "Lisätään…"
+    }
+  },
+  "salesInvoices": {
+    "title": "Myyntilaskut",
+    "empty": "Ei myyntilaskuja vielä.",
+    "noMatches": "Rajauksia vastaavia myyntilaskuja ei löytynyt.",
+    "rowsPerPage": "Laskuja sivulla",
+    "displayedRows": "{{from}}–{{to}} / {{count}}",
+    "creditNoteTag": "Hyvitys",
+    "filters": {
+      "title": "Rajaukset",
+      "search": "Hae",
+      "searchHint": "Laskunumero, asiakas, viitenumero tai summa",
+      "status": "Tila",
+      "kind": "Laji",
+      "kindAll": "Kaikki",
+      "kindInvoice": "Laskut",
+      "kindCreditNote": "Hyvityslaskut",
+      "invoiceDate": "Laskun päivämäärä",
+      "dueDate": "Eräpäivä",
+      "from": "Alkaen",
+      "to": "Päättyen",
+      "clear": "Tyhjennä rajaukset"
+    },
+    "columns": {
+      "invoiceNumber": "Laskunumero",
+      "customer": "Asiakas",
+      "invoiceDate": "Laskun pvm",
+      "dueDate": "Eräpäivä",
+      "paymentReference": "Viitenumero",
+      "totalAmount": "Summa",
+      "status": "Tila"
+    },
+    "status": {
+      "DRAFT": "Luonnos",
+      "SENT": "Lähetetty",
+      "PAID": "Maksettu",
+      "CREDITED": "Hyvitetty"
+    },
+    "vatReason": {
+      "REVERSE_CHARGE_FI": "Käännetty verovelvollisuus (Suomi)",
+      "EU_GOODS": "Yhteisömyynti, tavarat",
+      "EU_SERVICES": "Palvelumyynti toiseen EU-maahan",
+      "EXPORT": "Vienti EU:n ulkopuolelle",
+      "EXEMPT": "Verosta vapautettu myynti"
+    },
+    "page": {
+      "back": "Takaisin myyntilaskuihin",
+      "notFound": "Laskua ei löytynyt.",
+      "newTitle": "Uusi myyntilasku",
+      "draftTitle": "Myyntilasku (luonnos)",
+      "creditNoteDraftTitle": "Hyvityslasku (luonnos)",
+      "invoiceTitle": "Myyntilasku {{number}}",
+      "creditNoteTitle": "Hyvityslasku {{number}}",
+      "creditsInvoice": "Hyvittää laskun",
+      "readOnlyNote": "Voit tarkastella laskuja. Laskujen tekeminen vaatii vähintään reskontranhoitajan roolin.",
+      "details": "Laskun tiedot",
+      "customer": "Asiakas",
+      "addCustomer": "Lisää uusi asiakas",
+      "addCustomerNamed": "Lisää uusi asiakas \"{{name}}\"",
+      "invoiceDate": "Laskun päivämäärä",
+      "deliveryDate": "Toimituspäivä",
+      "paymentTermDays": "Maksuehto (pv)",
+      "dueDate": "Eräpäivä",
+      "penaltyInterestRate": "Viivästyskorko %",
+      "bankAccount": "Pankkitili",
+      "noBankAccount": "Ei pankkitiliä",
+      "buyerReference": "Asiakkaan viite",
+      "description": "Lisätiedot",
+      "rows": "Rivit",
+      "vatNotRegistered": "Yritys ei ole arvonlisäverovelvollinen, joten riveillä ei ole ALV:ta.",
+      "columns": {
+        "description": "Kuvaus",
+        "quantity": "Määrä",
+        "unit": "Yks.",
+        "unitPrice": "à-hinta (alv 0 %)",
+        "discountPercent": "Ale %",
+        "vatRate": "ALV %",
+        "vatReason": "ALV-peruste",
+        "account": "Tili",
+        "costCenter": "Kustannuspaikka",
+        "net": "Veroton",
+        "vat": "ALV"
+      },
+      "addRow": "Lisää rivi",
+      "removeRow": "Poista rivi",
+      "noRows": "Laskulla ei ole rivejä.",
+      "totals": {
+        "net": "Veroton yhteensä",
+        "vatAt": "ALV {{rate}}",
+        "vat": "ALV yhteensä",
+        "gross": "Yhteensä"
+      },
+      "errors": {
+        "required": "Pakollinen tieto",
+        "numberInvalid": "Anna luku, esim. 1,5",
+        "tooManyDecimals": "Enintään {{count}} desimaalia",
+        "notPositive": "Pitää olla suurempi kuin 0",
+        "discountInvalid": "Anna 0–100",
+        "amountZero": "Rivin summa on 0",
+        "reasonRequired": "Valitse peruste",
+        "termInvalid": "Anna päivien määrä 0–365",
+        "penaltyInvalid": "Anna 0–100",
+        "noRowsToSend": "Lisää laskulle vähintään yksi rivi ennen lähettämistä."
+      },
+      "save": "Tallenna",
+      "saving": "Tallennetaan…",
+      "saved": "Tallennettu.",
+      "send": "Lähetä",
+      "sending": "Lähetetään…",
+      "delete": "Poista luonnos",
+      "deleting": "Poistetaan…",
+      "confirmDelete": "Poistetaanko laskun luonnos?",
+      "discardConfirm": "Laskussa on tallentamattomia muutoksia. Hylätäänkö ne?",
+      "sendDialog": {
+        "title": "Lähetetäänkö lasku?",
+        "body": "Lasku saa seuraavan laskunumeron ja viitenumeron, ja myynti kirjataan kirjanpitoon laskun päivämäärälle {{date}}. Lähetettyä laskua ei voi enää muokata eikä poistaa; se korjataan hyvityslaskulla.",
+        "bodyCreditNote": "Hyvityslasku saa seuraavan laskunumeron, ja hyvitys kirjataan kirjanpitoon päivämäärälle {{date}}. Lähetettyä hyvityslaskua ei voi enää muokata eikä poistaa.",
+        "confirm": "Lähetä"
+      }
+    },
+    "view": {
+      "invoiceNumber": "Laskunumero",
+      "paymentReference": "Viitenumero",
+      "buyer": "Ostaja",
+      "seller": "Myyjä",
+      "payment": "Maksutiedot",
+      "iban": "IBAN",
+      "bic": "BIC",
+      "sentOn": "Lähetetty {{date}}",
+      "paidOn": "Maksettu {{date}}",
+      "voucher": "Kirjaus",
+      "openJournal": "Päiväkirja",
+      "creditNotes": "Hyvityslaskut",
+      "credited": "Hyvitetty {{credited}} / {{total}}",
+      "draft": "luonnos",
+      "markPaid": "Merkitse maksetuksi",
+      "unmarkPaid": "Poista maksumerkintä",
+      "credit": "Hyvitä",
+      "paidDialog": {
+        "title": "Merkitse maksetuksi",
+        "body": "Merkintä ei kirjaa maksua: maksu kirjataan tiliotteelta.",
+        "paymentDate": "Maksupäivä",
+        "confirm": "Merkitse"
+      },
+      "creditDialog": {
+        "title": "Uusi hyvityslasku",
+        "body": "Laskusta tehdään hyvityslaskun luonnos laskun riveillä. Voit muokata sitä, esimerkiksi hyvittää vain osan, ennen lähettämistä.",
+        "invoiceDate": "Hyvityslaskun päivämäärä",
+        "confirm": "Tee hyvityslasku"
+      }
+    }
+  },
+  "invoicingSettings": {
+    "title": "Laskutus",
+    "readOnlyNote": "Voit tarkastella laskutuksen asetuksia. Niiden muuttaminen vaatii vähintään kirjanpitäjän roolin, myyntisaamisten tilin vaihtaminen reskontranhoitajan roolin.",
+    "defaults": "Uusien laskujen oletukset",
+    "defaultPaymentTermDays": "Maksuehto (pv)",
+    "penaltyInterestRate": "Viivästyskorko %",
+    "penaltyInterestHint": "Lakisääteinen viivästyskorko muuttuu puolen vuoden välein.",
+    "defaultBankAccount": "Pankkitili",
+    "noBankAccount": "Ei oletusta",
+    "numbering": "Laskunumerot",
+    "nextInvoiceNumber": "Seuraava laskunumero",
+    "nextInvoiceNumberHint": "Laskut ja hyvityslaskut saavat juoksevan numeron lähetettäessä. Vähintään 100, eikä jo käytettyä numeroa voi antaa uudelleen.",
+    "accounting": "Kirjanpito",
+    "receivablesAccount": "Myyntisaamisten tili",
+    "receivablesHint": "Lähetetyn laskun summa kirjataan tälle tilille. Ilman sitä laskuja ei voi lähettää.",
+    "errors": {
+      "termInvalid": "Anna päivien määrä 0–365",
+      "penaltyInvalid": "Anna 0–100",
+      "numberInvalid": "Anna kokonaisluku, vähintään 100"
+    }
   }
 }

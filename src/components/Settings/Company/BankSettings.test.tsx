@@ -56,6 +56,7 @@ const bankAccount = (
   id,
   name,
   iban,
+  bic: null,
   accountId: linked.id,
   isActive,
   account: { id: linked.id, number: linked.number, name: linked.name },
@@ -134,12 +135,35 @@ test('adds a bank account, refusing an invalid IBAN', async () => {
     expect(bankAccountsApi.create).toHaveBeenCalledWith({
       name: 'Käyttötili',
       iban: 'FI2112345600000785',
+      bic: null,
       accountId: 'acc-1910',
     }),
   );
   // The list is reloaded and the dialog closed.
   expect(await screen.findByText('FI21 1234 5600 0007 85')).toBeInTheDocument();
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+});
+
+test('checks the BIC by its shape and sends it normalized', async () => {
+  mockAuth('company-a');
+  render(<BankSettings />);
+  await screen.findByText('Käyttötili');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Muokkaa pankkitiliä Vanha tili' }));
+  const dialog = within(await screen.findByRole('dialog'));
+  const bic = dialog.getByLabelText(/^BIC/);
+  const save = dialog.getByRole('button', { name: 'Tallenna' });
+  fireEvent.change(bic, { target: { value: 'XX' } });
+  fireEvent.blur(bic);
+  expect(dialog.getByText('BIC ei ole oikean muotoinen')).toBeInTheDocument();
+  expect(save).toBeDisabled();
+
+  fireEvent.change(bic, { target: { value: 'cobade ff' } });
+  expect(save).toBeEnabled();
+  fireEvent.click(save);
+  await waitFor(() =>
+    expect(bankAccountsApi.update).toHaveBeenCalledWith('old', expect.objectContaining({ bic: 'COBADEFF' })),
+  );
 });
 
 test('offers only the accounts under "Rahat ja pankkisaamiset", plus the one already linked', async () => {
@@ -182,6 +206,7 @@ test('edits a bank account without touching whether it is in use', async () => {
     expect(bankAccountsApi.update).toHaveBeenCalledWith('old', {
       name: 'Entinen tili',
       iban: 'DE89370400440532013000',
+      bic: null,
       accountId: 'acc-1920',
     }),
   );

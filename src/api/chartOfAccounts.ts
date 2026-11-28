@@ -1,5 +1,9 @@
 import { api } from './client';
-import type { TradePayablesAccount, VatAccounts } from '../types/account';
+import type {
+  TradePayablesAccount,
+  TradeReceivablesAccount,
+  VatAccounts,
+} from '../types/account';
 
 // Typed wrappers over the chart-level settings of the chart of accounts. The
 // updates are full replaces (PUT): every account is sent, null clears one.
@@ -14,6 +18,15 @@ export const chartOfAccountsApi = {
 
   setTradePayablesAccount: (input: TradePayablesAccount) =>
     api<TradePayablesAccount>('/api/chart-of-accounts/trade-payables-account', {
+      method: 'PUT',
+      body: input,
+    }),
+
+  getTradeReceivablesAccount: () =>
+    api<TradeReceivablesAccount>('/api/chart-of-accounts/trade-receivables-account'),
+
+  setTradeReceivablesAccount: (input: TradeReceivablesAccount) =>
+    api<TradeReceivablesAccount>('/api/chart-of-accounts/trade-receivables-account', {
       method: 'PUT',
       body: input,
     }),

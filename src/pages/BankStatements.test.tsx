@@ -58,6 +58,7 @@ const bankAccount = (id: string, name: string, iban: string, isActive = true): B
   id,
   name,
   iban,
+  bic: null,
   accountId: 'bank',
   isActive,
   account: { id: 'bank', number: '1910', name: 'Pankkitili' },

@@ -529,7 +529,11 @@
       "tooLarge": "{{name}}: tiedosto on yli 20 Mt.",
       "tooMany": "{{name}}: kirjaukseen voi liittää enintään {{max}} tiedostoa.",
       "kb": "{{size}} kt",
-      "mb": "{{size}} Mt"
+      "mb": "{{size}} Mt",
+      "removedOnSave": "poistetaan tallennettaessa",
+      "addedOnSave": "lisätään tallennettaessa",
+      "restore": "Palauta liite {{name}}",
+      "restoreShort": "Palauta"
     },
     "view": {
       "title": "Kirjaus {{voucher}}",

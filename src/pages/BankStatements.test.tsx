@@ -190,6 +190,8 @@ beforeEach(() => {
   jest
     .mocked(filesApi.content)
     .mockResolvedValue(new Blob(['%PDF-1.4'], { type: 'application/pdf' }));
+  // An entry being edited lists its attachments.
+  jest.mocked(filesApi.listForEntry).mockResolvedValue([]);
   pdf = {
     pageCount: 1,
     pageSize: jest.fn().mockResolvedValue({ width: 595, height: 842 }),

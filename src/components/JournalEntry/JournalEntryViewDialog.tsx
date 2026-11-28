@@ -186,12 +186,16 @@ export default function JournalEntryViewDialog({ entryId, onClose, onChanged }: 
             )}
           </DialogContent>
           <DialogActions>
-            <Button onClick={onClose}>{t('common.close')}</Button>
+            {/* Closing is what a look at an entry usually ends in, so it is
+                the main button; editing is the lesser one beside it. */}
             {canEdit && (
-              <Button variant="contained" onClick={() => setEditing(true)}>
+              <Button variant="outlined" onClick={() => setEditing(true)}>
                 {t('journalEntry.view.edit')}
               </Button>
             )}
+            <Button variant="contained" onClick={onClose}>
+              {t('common.close')}
+            </Button>
           </DialogActions>
         </>
       )}

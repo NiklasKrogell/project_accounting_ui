@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Box, Button, IconButton, Typography } from '@mui/material';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import CloseIcon from '@mui/icons-material/Close';
+import type { StoredFile } from '../../types/file';
 
 // The backend's limits: a stored file (MAX_FILE_SIZE_BYTES) and the files sent
 // with one new entry (MAX_FILES_PER_UPLOAD).
@@ -33,17 +34,32 @@ function sizeParts(bytes: number, lang: string): { key: 'kb' | 'mb'; size: strin
 }
 
 interface Props {
+  // The files to add, picked here.
   files: File[];
   onChange: (files: File[]) => void;
+  // A saved entry's files, listed first; null while they load. Removing one
+  // only marks it (removedIds) until the entry is saved, and it can be taken
+  // back until then.
+  saved?: StoredFile[] | null;
+  removedIds?: string[];
+  onRemovedIdsChange?: (ids: string[]) => void;
   disabled?: boolean;
 }
 
-// The documents of a new entry, picked or dropped here and kept on this
-// computer until the entry is saved: the entry and its files then go in one
-// request (journalEntriesApi.create). A file of the wrong type, one larger
-// than the server takes and those beyond the limit are refused here, each
-// named in the message.
-export default function EntryAttachments({ files, onChange, disabled }: Props) {
+// The documents of an entry, picked or dropped here and kept on this computer
+// until the entry is saved: the entry and its files then go in one request
+// (journalEntriesApi.create or update), and so do the removals of a saved
+// entry's files. A file of the wrong type, one larger than the server takes
+// and those beyond the limit (counting the saved files kept) are refused
+// here, each named in the message.
+export default function EntryAttachments({
+  files,
+  onChange,
+  saved,
+  removedIds = [],
+  onRemovedIdsChange,
+  disabled,
+}: Props) {
   const { t, i18n } = useTranslation();
   const fileInput = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -53,16 +69,24 @@ export default function EntryAttachments({ files, onChange, disabled }: Props) {
     if (picked.length === 0) return;
     const refused: string[] = [];
     const taken = [...files];
+    const kept = (saved ?? []).filter((f) => !removedIds.includes(f.id)).length;
     for (const file of picked) {
       if (!isStorable(file)) refused.push(t('journalEntry.files.wrongType', { name: file.name }));
       else if (file.size > MAX_FILE_SIZE_BYTES) {
         refused.push(t('journalEntry.files.tooLarge', { name: file.name }));
-      } else if (taken.length >= MAX_ENTRY_FILES) {
+      } else if (kept + taken.length >= MAX_ENTRY_FILES) {
         refused.push(t('journalEntry.files.tooMany', { name: file.name, max: MAX_ENTRY_FILES }));
       } else taken.push(file);
     }
     setErrors(refused);
     if (taken.length !== files.length) onChange(taken);
+  };
+
+  const keptCount = (saved ?? []).filter((f) => !removedIds.includes(f.id)).length;
+  const full = keptCount + files.length >= MAX_ENTRY_FILES;
+  const sizeText = (bytes: number) => {
+    const { key, size } = sizeParts(bytes, i18n.language);
+    return t(`journalEntry.files.${key}`, { size });
   };
 
   const handlePicked = (e: ChangeEvent<HTMLInputElement>) => {
@@ -106,7 +130,7 @@ export default function EntryAttachments({ files, onChange, disabled }: Props) {
         <Button
           size="small"
           startIcon={<AttachFileIcon />}
-          disabled={disabled || files.length >= MAX_ENTRY_FILES}
+          disabled={disabled || full}
           onClick={() => fileInput.current?.click()}
         >
           {t('journalEntry.files.add')}
@@ -133,22 +157,64 @@ export default function EntryAttachments({ files, onChange, disabled }: Props) {
         </Alert>
       )}
 
-      {files.length > 0 && (
+      {saved === null && (
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+          {t('common.loading')}
+        </Typography>
+      )}
+      {((saved?.length ?? 0) > 0 || files.length > 0) && (
         <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, mt: 1 }}>
+          {(saved ?? []).map((file) => {
+            const removed = removedIds.includes(file.id);
+            return (
+              <Box component="li" key={file.id} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography
+                  variant="body2"
+                  noWrap
+                  color={removed ? 'text.disabled' : undefined}
+                  sx={{ minWidth: 0, textDecoration: removed ? 'line-through' : undefined }}
+                >
+                  {file.originalName}
+                </Typography>
+                <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0 }}>
+                  {removed ? t('journalEntry.files.removedOnSave') : sizeText(file.size)}
+                </Typography>
+                {removed ? (
+                  <Button
+                    size="small"
+                    disabled={disabled}
+                    aria-label={t('journalEntry.files.restore', { name: file.originalName })}
+                    onClick={() => onRemovedIdsChange?.(removedIds.filter((id) => id !== file.id))}
+                  >
+                    {t('journalEntry.files.restoreShort')}
+                  </Button>
+                ) : (
+                  <IconButton
+                    size="small"
+                    aria-label={t('journalEntry.files.remove', { name: file.originalName })}
+                    disabled={disabled}
+                    onClick={() => {
+                      setErrors([]);
+                      onRemovedIdsChange?.([...removedIds, file.id]);
+                    }}
+                  >
+                    <CloseIcon fontSize="small" />
+                  </IconButton>
+                )}
+              </Box>
+            );
+          })}
           {files.map((file, index) => (
             <Box
               component="li"
-              key={`${index}-${file.name}`}
+              key={`new-${index}-${file.name}`}
               sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
             >
               <Typography variant="body2" noWrap sx={{ minWidth: 0 }}>
                 {file.name}
               </Typography>
               <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0 }}>
-                {(() => {
-                  const { key, size } = sizeParts(file.size, i18n.language);
-                  return t(`journalEntry.files.${key}`, { size });
-                })()}
+                {saved ? `${sizeText(file.size)} · ${t('journalEntry.files.addedOnSave')}` : sizeText(file.size)}
               </Typography>
               <IconButton
                 size="small"

@@ -20,7 +20,9 @@ import { accountsApi } from '../../api/accounts';
 import { chartOfAccountsApi } from '../../api/chartOfAccounts';
 import { companySettingsApi } from '../../api/companySettings';
 import { costCentersApi } from '../../api/costCenters';
+import { filesApi } from '../../api/files';
 import { journalEntriesApi } from '../../api/journalEntries';
+import type { StoredFile } from '../../types/file';
 import type { Account, VatAccounts } from '../../types/account';
 import type { CompanySettings } from '../../types/settings';
 import { costCenterLabel, type CostCenter } from '../../types/costCenter';
@@ -216,9 +218,12 @@ export default function JournalEntryForm({ target, onCancel, onSaved, children }
   // they point at have loaded.
   const [linesReady, setLinesReady] = useState(editedEntry === null);
 
-  // The documents of a new entry, sent with it when it is saved. A saved
-  // entry's files are not handled by this form.
+  // The documents to add, sent with the entry when it is saved; and, for a
+  // saved entry, its files (null while they load) and those to remove with
+  // the save.
   const [files, setFiles] = useState<File[]>([]);
+  const [savedFiles, setSavedFiles] = useState<StoredFile[] | null>(null);
+  const [removedFileIds, setRemovedFileIds] = useState<string[]>([]);
 
   const [busy, setBusy] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -301,6 +306,12 @@ export default function JournalEntryForm({ target, onCancel, onSaved, children }
       .catch(fail);
 
     if (mountedFor.mode === 'edit') {
+      filesApi
+        .listForEntry(mountedFor.entry.id)
+        .then((list) => {
+          if (!stale) setSavedFiles(list);
+        })
+        .catch(fail);
       Promise.all([accountsLoaded, costCentersLoaded, settingsLoaded])
         .then(([accountList, costCenterList]) => {
           if (stale) return;
@@ -445,7 +456,7 @@ export default function JournalEntryForm({ target, onCancel, onSaved, children }
     try {
       const entry =
         mountedFor.mode === 'edit'
-          ? await journalEntriesApi.update(mountedFor.entry.id, input)
+          ? await journalEntriesApi.update(mountedFor.entry.id, input, files, removedFileIds)
           : await journalEntriesApi.create(
               {
                 voucherType,
@@ -740,7 +751,19 @@ export default function JournalEntryForm({ target, onCancel, onSaved, children }
           {t('journalEntry.vat.payable')}: {formatCurrency(vatSummary.payable / 100, lang)}
         </Typography>
       )}
-      {editedEntry === null && <EntryAttachments files={files} onChange={setFiles} disabled={busy} />}
+      {editedEntry === null ? (
+        <EntryAttachments files={files} onChange={setFiles} disabled={busy} />
+      ) : (
+        <EntryAttachments
+          files={files}
+          onChange={setFiles}
+          saved={savedFiles}
+          removedIds={removedFileIds}
+          onRemovedIdsChange={setRemovedFileIds}
+          // Nothing can be added or removed before the saved files are known.
+          disabled={busy || savedFiles === null}
+        />
+      )}
     </>
   );
 

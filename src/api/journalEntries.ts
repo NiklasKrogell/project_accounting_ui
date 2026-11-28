@@ -37,7 +37,26 @@ export const journalEntriesApi = {
     for (const file of files) body.append('files', file);
     return api<JournalEntry & { files: StoredFile[] }>('/api/journal-entries', { method: 'POST', body });
   },
-  update: (id: string, input: UpdateJournalEntryInput) =>
-    api<JournalEntry>(`/api/journal-entries/${id}`, { method: 'PUT', body: input }),
+  // With files to add or remove, the change and the file changes are made
+  // together, or not at all; the removed files must be the entry's own.
+  update: (
+    id: string,
+    input: UpdateJournalEntryInput,
+    files: File[] = [],
+    removeFileIds: string[] = [],
+  ) => {
+    const path = `/api/journal-entries/${id}`;
+    if (files.length === 0 && removeFileIds.length === 0) {
+      return api<JournalEntry>(path, { method: 'PUT', body: input });
+    }
+    const withRemovals = removeFileIds.length > 0 ? { ...input, removeFileIds } : input;
+    if (files.length === 0) {
+      return api<JournalEntry & { files: StoredFile[] }>(path, { method: 'PUT', body: withRemovals });
+    }
+    const body = new FormData();
+    body.append('entry', JSON.stringify(withRemovals));
+    for (const file of files) body.append('files', file);
+    return api<JournalEntry & { files: StoredFile[] }>(path, { method: 'PUT', body });
+  },
   remove: (id: string) => api<void>(`/api/journal-entries/${id}`, { method: 'DELETE' }),
 };

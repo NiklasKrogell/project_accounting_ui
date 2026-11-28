@@ -179,4 +179,46 @@ describe('JournalEntryViewDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sulje liite' }));
     expect(screen.queryByRole('img', { name: 'kuva.png' })).not.toBeInTheDocument();
   });
+
+  it('adds and removes attachments with the change, and takes a removal back', async () => {
+    const saved = { ...ENTRY, updatedAt: '2025-01-16T10:00:00Z' };
+    const { onChanged } = setup({
+      files: [file('f1', 'vanha.pdf', 'application/pdf'), file('f2', 'pois.png', 'image/png')],
+    });
+    jest.mocked(journalEntriesApi.update).mockResolvedValue(saved);
+    await screen.findByText('Kirjaus Myynti #7');
+    fireEvent.click(editButton()!);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Tallenna kirjaus' })).toBeEnabled());
+
+    // Removing a saved file only marks it; it can be taken back.
+    fireEvent.click(await screen.findByRole('button', { name: 'Poista liite vanha.pdf' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Palauta liite vanha.pdf' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Poista liite pois.png' }));
+    expect(screen.getByText('poistetaan tallennettaessa')).toBeInTheDocument();
+
+    const added = new File(['x'], 'uusi.pdf', { type: 'application/pdf' });
+    fireEvent.change(screen.getByTestId('entry-attachments-input'), { target: { files: [added] } });
+    expect(screen.getByText('uusi.pdf')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tallenna kirjaus' }));
+    await waitFor(() => expect(journalEntriesApi.update).toHaveBeenCalledTimes(1));
+    const [id, , files, removeFileIds] = jest.mocked(journalEntriesApi.update).mock.calls[0];
+    expect(id).toBe('entry-1');
+    expect(files).toEqual([added]);
+    expect(removeFileIds).toEqual(['f2']);
+    await waitFor(() => expect(onChanged).toHaveBeenCalledWith(saved));
+    // The view reads the files again.
+    await waitFor(() => expect(filesApi.listForEntry).toHaveBeenCalledTimes(3));
+  });
+
+  it('counts the saved files kept against the limit of ten', async () => {
+    const ten = Array.from({ length: 10 }, (_, i) => file(`f${i}`, `liite${i}.pdf`, 'application/pdf'));
+    setup({ files: ten });
+    await screen.findByText('Kirjaus Myynti #7');
+    fireEvent.click(editButton()!);
+    await screen.findByRole('button', { name: 'Poista liite liite0.pdf' });
+    expect(screen.getByRole('button', { name: 'Lisää liitteitä' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Poista liite liite0.pdf' }));
+    expect(screen.getByRole('button', { name: 'Lisää liitteitä' })).toBeEnabled();
+  });
 });

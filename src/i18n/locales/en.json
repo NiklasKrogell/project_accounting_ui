@@ -529,7 +529,11 @@
       "tooLarge": "{{name}}: the file is larger than 20 MB.",
       "tooMany": "{{name}}: an entry can have at most {{max}} files.",
       "kb": "{{size}} KB",
-      "mb": "{{size}} MB"
+      "mb": "{{size}} MB",
+      "removedOnSave": "removed on save",
+      "addedOnSave": "added on save",
+      "restore": "Restore attachment {{name}}",
+      "restoreShort": "Restore"
     },
     "view": {
       "title": "Entry {{voucher}}",

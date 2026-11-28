@@ -25,6 +25,8 @@ interface LedgerTableProps {
   rowsPerPage: number;
   onPageChange: (page: number) => void;
   onRowsPerPageChange: (rowsPerPage: number) => void;
+  // Opens the entry of a posting when its row is clicked. Keep it stable.
+  onOpenEntry?: (entryId: string) => void;
 }
 
 export function LedgerTable({
@@ -36,6 +38,7 @@ export function LedgerTable({
   rowsPerPage,
   onPageChange,
   onRowsPerPageChange,
+  onOpenEntry,
 }: LedgerTableProps) {
   const { t } = useTranslation();
 
@@ -47,9 +50,10 @@ export function LedgerTable({
         account={account}
         lang={lang}
         costCenterLabel={costCenterLabel}
+        onOpenEntry={onOpenEntry}
       />
     ));
-  }, [accounts, lang, costCenterLabel]);
+  }, [accounts, lang, costCenterLabel, onOpenEntry]);
 
   return (
     <Card>

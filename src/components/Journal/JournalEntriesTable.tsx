@@ -30,6 +30,8 @@ interface JournalEntriesTableProps {
   renderActions?: (entry: JournalEntry) => ReactNode;
   // Shown when there are no entries; the journal's own text when omitted.
   emptyText?: string;
+  // Opens an entry when its rows are clicked. Keep the function stable too.
+  onOpenEntry?: (entry: JournalEntry) => void;
 }
 
 export function JournalEntriesTable({
@@ -44,6 +46,7 @@ export function JournalEntriesTable({
   onRowsPerPageChange,
   renderActions,
   emptyText,
+  onOpenEntry,
 }: JournalEntriesTableProps) {
   const { t } = useTranslation();
 
@@ -57,9 +60,10 @@ export function JournalEntriesTable({
         accountLabel={accountLabel}
         costCenterLabel={costCenterLabel}
         actions={renderActions?.(entry)}
+        onOpen={onOpenEntry}
       />
     ));
-  }, [entries, lang, accountLabel, costCenterLabel, renderActions]);
+  }, [entries, lang, accountLabel, costCenterLabel, renderActions, onOpenEntry]);
 
   return (
     <Card>

@@ -20,7 +20,7 @@ export default function Journal() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
   const { activeMembership } = useAuth();
-  const { openCreate } = useJournalEntryDialog();
+  const { openCreate, openEntry } = useJournalEntryDialog();
   const canCreate = roleAtLeast(activeMembership?.role, 'LEDGER');
   const lang = i18n.language;
 
@@ -86,6 +86,13 @@ export default function Journal() {
     [costCentersById],
   );
 
+  // A saved entry opens read-only in a dialog; a change made there reloads
+  // the page.
+  const handleOpenEntry = useCallback(
+    (entry: JournalEntry) => openEntry(entry.id, { onChanged: () => void load() }),
+    [openEntry, load],
+  );
+
   // Filter changes reset pagination so results always start from page one.
   const applyFilter = (setter: () => void) => {
     setter();
@@ -125,6 +132,7 @@ export default function Journal() {
         lang={lang}
         accountLabel={accountLabel}
         costCenterLabel={costCenterLabelById}
+        onOpenEntry={handleOpenEntry}
         total={total}
         page={page}
         rowsPerPage={rowsPerPage}

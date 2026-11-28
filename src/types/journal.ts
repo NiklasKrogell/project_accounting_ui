@@ -50,6 +50,11 @@ export interface JournalEntry {
   createdAt: string;
   updatedAt: string;
   lines: JournalEntryLine[];
+  // Only on an entry read on its own (journalEntriesApi.get): the invoice it
+  // was booked from, if any. Such an entry is changed only through its
+  // invoice; the backend answers 409 to changing or deleting it here.
+  purchaseInvoiceId?: string | null;
+  salesInvoiceId?: string | null;
 }
 
 // An entered line. Whether the amount is net of VAT or includes it is the

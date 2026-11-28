@@ -10,6 +10,7 @@ import { costCenterLabel, type CostCenter } from '../types/costCenter';
 import type { GeneralLedgerAccount } from '../types/generalLedger';
 import { GeneralLedgerFilters } from '../components/GeneralLedger/GeneralLedgerFilters';
 import { LedgerTable } from '../components/GeneralLedger/LedgerTable';
+import { useJournalEntryDialog } from '../components/JournalEntry/JournalEntryDialogContext';
 
 // General ledger (pääkirja): the journal regrouped by account, each account
 // showing its opening balance, postings with a running balance, and a closing
@@ -21,6 +22,7 @@ import { LedgerTable } from '../components/GeneralLedger/LedgerTable';
 export default function GeneralLedger() {
   const { t, i18n } = useTranslation();
   const { activeMembership } = useAuth();
+  const { openEntry } = useJournalEntryDialog();
   const lang = i18n.language;
 
   const [accounts, setAccounts] = useState<GeneralLedgerAccount[] | null>(null);
@@ -81,6 +83,13 @@ export default function GeneralLedger() {
     };
   }, [costCenterOptions]);
 
+  // A posting's entry opens read-only in a dialog; a change made there
+  // reloads the ledger.
+  const handleOpenEntry = useCallback(
+    (entryId: string) => openEntry(entryId, { onChanged: () => void load() }),
+    [openEntry, load],
+  );
+
   // Filter changes reset pagination so results always start from page one.
   const applyFilter = (setter: () => void) => {
     setter();
@@ -116,6 +125,7 @@ export default function GeneralLedger() {
         accounts={accounts}
         lang={lang}
         costCenterLabel={costCenterLabelById}
+        onOpenEntry={handleOpenEntry}
         total={total}
         page={page}
         rowsPerPage={rowsPerPage}

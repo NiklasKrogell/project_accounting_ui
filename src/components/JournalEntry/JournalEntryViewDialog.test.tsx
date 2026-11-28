@@ -1,0 +1,182 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import '../../i18n';
+import { accountsApi } from '../../api/accounts';
+import { chartOfAccountsApi } from '../../api/chartOfAccounts';
+import { companySettingsApi } from '../../api/companySettings';
+import { costCentersApi } from '../../api/costCenters';
+import { filesApi } from '../../api/files';
+import { journalEntriesApi } from '../../api/journalEntries';
+import { useAuth } from '../../auth/AuthContext';
+import type { Account } from '../../types/account';
+import type { AuthContextValue, Role } from '../../types/auth';
+import type { StoredFile } from '../../types/file';
+import type { JournalEntry } from '../../types/journal';
+import JournalEntryViewDialog from './JournalEntryViewDialog';
+
+jest.mock('../../api/accounts');
+jest.mock('../../api/chartOfAccounts');
+jest.mock('../../api/companySettings');
+jest.mock('../../api/costCenters');
+jest.mock('../../api/files');
+jest.mock('../../api/journalEntries');
+jest.mock('../../auth/AuthContext');
+jest.mock('../../lib/pdf');
+
+jest.setTimeout(20000);
+
+const account = (id: string, number: string, name: string): Account => ({
+  id,
+  number,
+  name,
+  accountGroupId: null,
+  defaultVatRate: null,
+  createdAt: '',
+  updatedAt: '',
+});
+
+const ACCOUNTS = [
+  account('bank', '1910', 'Pankkitili'),
+  account('vat-payable', '2939', 'Arvonlisäverovelka'),
+  account('sales', '3000', 'Myynti'),
+];
+
+const ENTRY: JournalEntry = {
+  id: 'entry-1',
+  voucherType: 'SALES',
+  voucherNumber: 7,
+  date: '2025-01-15',
+  description: 'Myyntilasku 100',
+  accountId: 'bank',
+  bankStatementId: null,
+  createdById: 'user',
+  createdAt: '',
+  updatedAt: '2025-01-15T10:00:00Z',
+  purchaseInvoiceId: null,
+  salesInvoiceId: null,
+  lines: [
+    { id: 'l3', accountId: 'vat-payable', amount: 25.5, description: '', vatRate: 0, vatAmount: 0, type: 'credit', isVat: true, costCenterId: null },
+    { id: 'l1', accountId: 'bank', amount: 125.5, description: '', vatRate: 0, vatAmount: 0, type: 'debit', isVat: false, costCenterId: null },
+    { id: 'l2', accountId: 'sales', amount: 100, description: 'Tuote', vatRate: 25.5, vatAmount: 25.5, type: 'credit', isVat: false, costCenterId: null },
+  ],
+};
+
+const file = (id: string, originalName: string, mimeType: string): StoredFile => ({
+  id,
+  originalName,
+  mimeType,
+  size: 10,
+  sha256: '',
+  journalEntryId: 'entry-1',
+  purchaseInvoiceId: null,
+  uploadedById: 'user',
+  createdAt: '',
+});
+
+function setup({ role = 'LEDGER' as Role, entry = ENTRY, files = [] as StoredFile[] } = {}) {
+  jest.mocked(useAuth).mockReturnValue({
+    activeMembership: { companyId: 'company-a', companyName: 'Yritys A', role },
+  } as unknown as AuthContextValue);
+  jest.mocked(journalEntriesApi.get).mockResolvedValue(entry);
+  jest.mocked(accountsApi.list).mockResolvedValue(ACCOUNTS);
+  jest.mocked(costCentersApi.list).mockResolvedValue([]);
+  jest.mocked(filesApi.listForEntry).mockResolvedValue(files);
+  jest.mocked(chartOfAccountsApi.getVatAccounts).mockResolvedValue({
+    vatReceivableAccountId: null,
+    vatPayableAccountId: 'vat-payable',
+  });
+  jest.mocked(companySettingsApi.get).mockResolvedValue({ vatRegistered: true });
+  const onClose = jest.fn();
+  const onChanged = jest.fn();
+  render(<JournalEntryViewDialog entryId={entry.id} onClose={onClose} onChanged={onChanged} />);
+  return { onClose, onChanged };
+}
+
+const editButton = () => screen.queryByRole('button', { name: 'Muokkaa' });
+
+describe('JournalEntryViewDialog', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('shows the entry read-only: its lines, totals and attachments', async () => {
+    setup({ files: [file('f1', 'kuitti.pdf', 'application/pdf')] });
+
+    expect(await screen.findByText('Kirjaus Myynti #7')).toBeInTheDocument();
+    expect(screen.getByText('Myyntilasku 100')).toBeInTheDocument();
+    expect(screen.getByText('1910 Pankkitili')).toBeInTheDocument();
+    expect(screen.getByText('3000 Myynti')).toBeInTheDocument();
+    expect(screen.getByText('2939 Arvonlisäverovelka')).toBeInTheDocument();
+    expect(screen.getByText('Yhteensä')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'kuitti.pdf' })).toBeInTheDocument();
+    // Nothing to type into until Muokkaa is pressed.
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(editButton()).toBeInTheDocument();
+    expect(filesApi.listForEntry).toHaveBeenCalledWith('entry-1');
+  });
+
+  it('says so when the entry has no attachments', async () => {
+    setup();
+    expect(await screen.findByText('Ei liitteitä.')).toBeInTheDocument();
+  });
+
+  it('offers no editing to a viewer', async () => {
+    setup({ role: 'VIEWER' });
+    await screen.findByText('Kirjaus Myynti #7');
+    expect(editButton()).not.toBeInTheDocument();
+  });
+
+  it('offers no editing of an entry booked from a purchase invoice', async () => {
+    setup({ entry: { ...ENTRY, purchaseInvoiceId: 'invoice-1' } });
+    expect(
+      await screen.findByText('Kirjaus on tehty ostolaskulta, ja sitä muutetaan laskun kautta.'),
+    ).toBeInTheDocument();
+    expect(editButton()).not.toBeInTheDocument();
+  });
+
+  it('turns into the form on Muokkaa, and back on Peruuta', async () => {
+    const { onChanged } = setup();
+    await screen.findByText('Kirjaus Myynti #7');
+    fireEvent.click(editButton()!);
+
+    expect(await screen.findByText('Muokkaa kirjausta Myynti #7')).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Selite/)).toHaveValue('Myyntilasku 100');
+    fireEvent.click(screen.getByRole('button', { name: 'Peruuta' }));
+
+    expect(await screen.findByText('Kirjaus Myynti #7')).toBeInTheDocument();
+    expect(journalEntriesApi.update).not.toHaveBeenCalled();
+    expect(onChanged).not.toHaveBeenCalled();
+  });
+
+  it('saves a change and shows the entry as saved', async () => {
+    const saved = { ...ENTRY, description: 'Korjattu selite', updatedAt: '2025-01-16T10:00:00Z' };
+    const { onChanged } = setup();
+    jest.mocked(journalEntriesApi.update).mockResolvedValue(saved);
+    await screen.findByText('Kirjaus Myynti #7');
+    fireEvent.click(editButton()!);
+
+    const description = await screen.findByLabelText(/^Selite/);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Tallenna kirjaus' })).toBeEnabled());
+    jest.mocked(journalEntriesApi.get).mockResolvedValue(saved);
+    fireEvent.change(description, { target: { value: 'Korjattu selite' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Tallenna kirjaus' }));
+
+    await waitFor(() => expect(journalEntriesApi.update).toHaveBeenCalledTimes(1));
+    expect(jest.mocked(journalEntriesApi.update).mock.calls[0][0]).toBe('entry-1');
+    expect(jest.mocked(journalEntriesApi.update).mock.calls[0][1].description).toBe('Korjattu selite');
+    expect(await screen.findByText('Korjattu selite')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(onChanged).toHaveBeenCalledWith(saved);
+  });
+
+  it('shows an attachment beside the entry when its name is clicked', async () => {
+    const createObjectURL = jest.fn(() => 'blob:kuva');
+    Object.assign(URL, { createObjectURL, revokeObjectURL: jest.fn() });
+    setup({ files: [file('f2', 'kuva.png', 'image/png')] });
+    jest.mocked(filesApi.content).mockResolvedValue(new Blob(['x'], { type: 'image/png' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'kuva.png' }));
+    expect(await screen.findByRole('img', { name: 'kuva.png' })).toHaveAttribute('src', 'blob:kuva');
+    expect(filesApi.content).toHaveBeenCalledWith('f2');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sulje liite' }));
+    expect(screen.queryByRole('img', { name: 'kuva.png' })).not.toBeInTheDocument();
+  });
+});

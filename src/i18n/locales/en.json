@@ -530,6 +530,18 @@
       "tooMany": "{{name}}: an entry can have at most {{max}} files.",
       "kb": "{{size}} KB",
       "mb": "{{size}} MB"
+    },
+    "view": {
+      "title": "Entry {{voucher}}",
+      "loadingTitle": "Entry",
+      "edit": "Edit",
+      "total": "Total",
+      "noFiles": "No attachments.",
+      "closeFile": "Close attachment",
+      "fromPurchaseInvoice": "The entry was booked from a purchase invoice and is changed through the invoice.",
+      "fromSalesInvoice": "The entry was booked from a sales invoice. A sent invoice isn't changed but credited.",
+      "fromBankStatement": "Booked from a bank statement.",
+      "open": "Open entry {{voucher}}"
     }
   },
   "suppliers": {

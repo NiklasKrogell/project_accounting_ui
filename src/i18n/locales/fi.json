@@ -530,6 +530,18 @@
       "tooMany": "{{name}}: kirjaukseen voi liittää enintään {{max}} tiedostoa.",
       "kb": "{{size}} kt",
       "mb": "{{size}} Mt"
+    },
+    "view": {
+      "title": "Kirjaus {{voucher}}",
+      "loadingTitle": "Kirjaus",
+      "edit": "Muokkaa",
+      "total": "Yhteensä",
+      "noFiles": "Ei liitteitä.",
+      "closeFile": "Sulje liite",
+      "fromPurchaseInvoice": "Kirjaus on tehty ostolaskulta, ja sitä muutetaan laskun kautta.",
+      "fromSalesInvoice": "Kirjaus on tehty myyntilaskulta. Lähetettyä laskua ei muuteta, vaan se hyvitetään.",
+      "fromBankStatement": "Kirjattu tiliotteelta.",
+      "open": "Avaa kirjaus {{voucher}}"
     }
   },
   "suppliers": {

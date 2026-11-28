@@ -86,10 +86,11 @@ export default function Journal() {
     [costCentersById],
   );
 
-  // A saved entry opens read-only in a dialog; a change made there reloads
-  // the page.
+  // A saved entry opens read-only in a dialog; a change or a deletion made
+  // there reloads the page.
   const handleOpenEntry = useCallback(
-    (entry: JournalEntry) => openEntry(entry.id, { onChanged: () => void load() }),
+    (entry: JournalEntry) =>
+      openEntry(entry.id, { onChanged: () => void load(), onDeleted: () => void load() }),
     [openEntry, load],
   );
 

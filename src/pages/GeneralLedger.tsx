@@ -83,10 +83,11 @@ export default function GeneralLedger() {
     };
   }, [costCenterOptions]);
 
-  // A posting's entry opens read-only in a dialog; a change made there
-  // reloads the ledger.
+  // A posting's entry opens read-only in a dialog; a change or a deletion
+  // made there reloads the ledger.
   const handleOpenEntry = useCallback(
-    (entryId: string) => openEntry(entryId, { onChanged: () => void load() }),
+    (entryId: string) =>
+      openEntry(entryId, { onChanged: () => void load(), onDeleted: () => void load() }),
     [openEntry, load],
   );
 

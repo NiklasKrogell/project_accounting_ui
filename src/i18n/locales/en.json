@@ -545,7 +545,11 @@
       "fromPurchaseInvoice": "The entry was booked from a purchase invoice and is changed through the invoice.",
       "fromSalesInvoice": "The entry was booked from a sales invoice. A sent invoice isn't changed but credited.",
       "fromBankStatement": "Booked from a bank statement.",
-      "open": "Open entry {{voucher}}"
+      "open": "Open entry {{voucher}}",
+      "delete": "Delete",
+      "deleting": "Deleting…",
+      "confirmDelete": "Delete entry {{voucher}}? This can't be undone.",
+      "deleteKeepsFiles": "The entry's attachments aren't deleted: they stay with the company, without an entry."
     }
   },
   "suppliers": {

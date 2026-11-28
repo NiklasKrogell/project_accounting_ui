@@ -10,6 +10,8 @@ interface OpenCreateOptions {
 interface OpenEntryOptions {
   // After the entry was changed in the dialog.
   onChanged?: (entry: JournalEntry) => void;
+  // After the entry was deleted in the dialog.
+  onDeleted?: (entryId: string) => void;
 }
 
 interface JournalEntryDialogValue {
@@ -28,16 +30,14 @@ export function JournalEntryDialogProvider({ children }: { children: ReactNode }
   const [state, setState] = useState<{ open: boolean; onSaved?: (entry: JournalEntry) => void }>({
     open: false,
   });
-  const [viewed, setViewed] = useState<{ entryId: string; onChanged?: (entry: JournalEntry) => void } | null>(
-    null,
-  );
+  const [viewed, setViewed] = useState<({ entryId: string } & OpenEntryOptions) | null>(null);
 
   const openCreate = useCallback((opts?: OpenCreateOptions) => {
     setState({ open: true, onSaved: opts?.onSaved });
   }, []);
 
   const openEntry = useCallback((entryId: string, opts?: OpenEntryOptions) => {
-    setViewed({ entryId, onChanged: opts?.onChanged });
+    setViewed({ entryId, onChanged: opts?.onChanged, onDeleted: opts?.onDeleted });
   }, []);
 
   const close = useCallback(() => setState((s) => ({ ...s, open: false })), []);
@@ -51,6 +51,7 @@ export function JournalEntryDialogProvider({ children }: { children: ReactNode }
         entryId={viewed?.entryId ?? null}
         onClose={closeEntry}
         onChanged={viewed?.onChanged}
+        onDeleted={viewed?.onDeleted}
       />
     </JournalEntryDialogContext.Provider>
   );

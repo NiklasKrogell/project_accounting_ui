@@ -545,7 +545,11 @@
       "fromPurchaseInvoice": "Kirjaus on tehty ostolaskulta, ja sitä muutetaan laskun kautta.",
       "fromSalesInvoice": "Kirjaus on tehty myyntilaskulta. Lähetettyä laskua ei muuteta, vaan se hyvitetään.",
       "fromBankStatement": "Kirjattu tiliotteelta.",
-      "open": "Avaa kirjaus {{voucher}}"
+      "open": "Avaa kirjaus {{voucher}}",
+      "delete": "Poista",
+      "deleting": "Poistetaan…",
+      "confirmDelete": "Poistetaanko kirjaus {{voucher}}? Tätä ei voi perua.",
+      "deleteKeepsFiles": "Kirjauksen liitteitä ei poisteta: ne jäävät yrityksen tiedostoiksi ilman kirjausta."
     }
   },
   "suppliers": {

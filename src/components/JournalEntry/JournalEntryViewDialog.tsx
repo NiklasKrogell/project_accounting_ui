@@ -30,6 +30,8 @@ interface Props {
   onClose: () => void;
   // After the entry was changed through the dialog.
   onChanged?: (entry: JournalEntry) => void;
+  // After the entry was deleted through the dialog, which then closes.
+  onDeleted?: (entryId: string) => void;
 }
 
 interface Loaded {
@@ -42,9 +44,10 @@ interface Loaded {
 // with useJournalEntryDialog().openEntry(). It opens read-only; "Muokkaa"
 // (LEDGER+, and not on an entry booked from an invoice, which the backend
 // refuses to change) turns it into the journal entry form, and saving or
-// cancelling there brings the view back. The entry's documents are listed
-// under it and one at a time is shown beside it.
-export default function JournalEntryViewDialog({ entryId, onClose, onChanged }: Props) {
+// cancelling there brings the view back. While editing, "Poista" deletes it,
+// after asking. The entry's documents are listed under it and one at a
+// time is shown beside it.
+export default function JournalEntryViewDialog({ entryId, onClose, onChanged, onDeleted }: Props) {
   const { t } = useTranslation();
   const { activeMembership } = useAuth();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -52,6 +55,7 @@ export default function JournalEntryViewDialog({ entryId, onClose, onChanged }: 
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [openFile, setOpenFile] = useState<StoredFile | null>(null);
+  const [deleting, setDeleting] = useState(false);
   // Bumped to read the entry again after it was saved.
   const [reloads, setReloads] = useState(0);
 
@@ -62,6 +66,7 @@ export default function JournalEntryViewDialog({ entryId, onClose, onChanged }: 
     setError(null);
     setEditing(false);
     setOpenFile(null);
+    setDeleting(false);
   }, [entryId]);
 
   useEffect(() => {
@@ -103,6 +108,29 @@ export default function JournalEntryViewDialog({ entryId, onClose, onChanged }: 
     [onChanged],
   );
 
+  // Deleting asks first. The entry's files are not deleted with it: they stay
+  // with the company, unlinked, which the question says when it has any. A
+  // refusal (a closed period) is shown in the dialog, which stays open.
+  const handleDelete = async () => {
+    if (!entry) return;
+    const voucher = `${t(`voucherType.${entry.voucherType}`)} #${entry.voucherNumber}`;
+    const question = t('journalEntry.view.confirmDelete', { voucher });
+    const filesNote =
+      files && files.length > 0 ? `\n\n${t('journalEntry.view.deleteKeepsFiles')}` : '';
+    if (!window.confirm(question + filesNote)) return;
+    setDeleting(true);
+    setError(null);
+    try {
+      await journalEntriesApi.remove(entry.id);
+      onDeleted?.(entry.id);
+      onClose();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   // While the form is open, a click outside or Escape doesn't throw the
   // changes away: Peruuta does, back to the view.
   const handleDialogClose = () => {
@@ -127,14 +155,37 @@ export default function JournalEntryViewDialog({ entryId, onClose, onChanged }: 
         <JournalEntryForm
           key={`${entry.id}-${entry.updatedAt}`}
           target={{ mode: 'edit', entry }}
-          onCancel={() => setEditing(false)}
+          onCancel={() => {
+            setError(null);
+            setEditing(false);
+          }}
           onSaved={handleSaved}
         >
           {({ title: formTitle, body, actions }) => (
             <>
               <DialogTitle id="journal-entry-view-title">{formTitle}</DialogTitle>
-              <DialogContent>{body}</DialogContent>
-              <DialogActions>{actions}</DialogActions>
+              <DialogContent>
+                {/* Why a deletion was refused; the form shows its own errors. */}
+                {error && (
+                  <Alert severity="error" sx={{ mb: 2 }}>
+                    {error}
+                  </Alert>
+                )}
+                {body}
+              </DialogContent>
+              <DialogActions>
+                {/* Deleting is offered only while editing, standing apart on
+                    the left of the form's own buttons. */}
+                <Button
+                  color="error"
+                  onClick={() => void handleDelete()}
+                  disabled={deleting}
+                  sx={{ mr: 'auto' }}
+                >
+                  {deleting ? t('journalEntry.view.deleting') : t('journalEntry.view.delete')}
+                </Button>
+                {actions}
+              </DialogActions>
             </>
           )}
         </JournalEntryForm>
@@ -189,7 +240,13 @@ export default function JournalEntryViewDialog({ entryId, onClose, onChanged }: 
             {/* Closing is what a look at an entry usually ends in, so it is
                 the main button; editing is the lesser one beside it. */}
             {canEdit && (
-              <Button variant="outlined" onClick={() => setEditing(true)}>
+              <Button
+                variant="outlined"
+                onClick={() => {
+                  setError(null);
+                  setEditing(true);
+                }}
+              >
                 {t('journalEntry.view.edit')}
               </Button>
             )}

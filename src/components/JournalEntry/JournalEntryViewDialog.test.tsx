@@ -87,11 +87,28 @@ function setup({ role = 'LEDGER' as Role, entry = ENTRY, files = [] as StoredFil
   jest.mocked(companySettingsApi.get).mockResolvedValue({ vatRegistered: true });
   const onClose = jest.fn();
   const onChanged = jest.fn();
-  render(<JournalEntryViewDialog entryId={entry.id} onClose={onClose} onChanged={onChanged} />);
-  return { onClose, onChanged };
+  const onDeleted = jest.fn();
+  render(
+    <JournalEntryViewDialog
+      entryId={entry.id}
+      onClose={onClose}
+      onChanged={onChanged}
+      onDeleted={onDeleted}
+    />,
+  );
+  return { onClose, onChanged, onDeleted };
 }
 
 const editButton = () => screen.queryByRole('button', { name: 'Muokkaa' });
+const deleteButton = () => screen.queryByRole('button', { name: 'Poista' });
+
+// Deleting is offered only in the form.
+async function startEditing() {
+  await screen.findByText('Kirjaus Myynti #7');
+  expect(deleteButton()).not.toBeInTheDocument();
+  fireEvent.click(editButton()!);
+  await screen.findByText('Muokkaa kirjausta Myynti #7');
+}
 
 describe('JournalEntryViewDialog', () => {
   beforeEach(() => jest.clearAllMocks());
@@ -121,6 +138,7 @@ describe('JournalEntryViewDialog', () => {
     setup({ role: 'VIEWER' });
     await screen.findByText('Kirjaus Myynti #7');
     expect(editButton()).not.toBeInTheDocument();
+    expect(deleteButton()).not.toBeInTheDocument();
   });
 
   it('offers no editing of an entry booked from a purchase invoice', async () => {
@@ -129,6 +147,7 @@ describe('JournalEntryViewDialog', () => {
       await screen.findByText('Kirjaus on tehty ostolaskulta, ja sitä muutetaan laskun kautta.'),
     ).toBeInTheDocument();
     expect(editButton()).not.toBeInTheDocument();
+    expect(deleteButton()).not.toBeInTheDocument();
   });
 
   it('turns into the form on Muokkaa, and back on Peruuta', async () => {
@@ -220,5 +239,64 @@ describe('JournalEntryViewDialog', () => {
     expect(screen.getByRole('button', { name: 'Lisää liitteitä' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Poista liite liite0.pdf' }));
     expect(screen.getByRole('button', { name: 'Lisää liitteitä' })).toBeEnabled();
+  });
+
+  describe('deleting', () => {
+    let confirm: jest.SpyInstance;
+    beforeEach(() => {
+      confirm = jest.spyOn(window, 'confirm');
+    });
+    afterEach(() => confirm.mockRestore());
+
+    it('deletes the entry after asking, and closes', async () => {
+      confirm.mockReturnValue(true);
+      const { onClose, onDeleted } = setup({ files: [file('f1', 'kuitti.pdf', 'application/pdf')] });
+      jest.mocked(journalEntriesApi.remove).mockResolvedValue(undefined);
+      await screen.findByRole('button', { name: 'kuitti.pdf' });
+      await startEditing();
+      // The question needs the entry's files, which the form lists as well.
+      await screen.findByRole('button', { name: 'Poista liite kuitti.pdf' });
+      fireEvent.click(deleteButton()!);
+
+      // The question says the attachments stay.
+      expect(confirm.mock.calls[0][0]).toContain('Poistetaanko kirjaus Myynti #7?');
+      expect(confirm.mock.calls[0][0]).toContain('Kirjauksen liitteitä ei poisteta');
+      await waitFor(() => expect(onDeleted).toHaveBeenCalledWith('entry-1'));
+      expect(journalEntriesApi.remove).toHaveBeenCalledWith('entry-1');
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it('leaves the attachments out of the question when there are none', async () => {
+      confirm.mockReturnValue(false);
+      setup();
+      await screen.findByText('Ei liitteitä.');
+      await startEditing();
+      fireEvent.click(deleteButton()!);
+      expect(confirm.mock.calls[0][0]).not.toContain('liitteitä');
+    });
+
+    it('does nothing when the question is answered no', async () => {
+      confirm.mockReturnValue(false);
+      const { onClose, onDeleted } = setup();
+      await startEditing();
+      fireEvent.click(deleteButton()!);
+      expect(journalEntriesApi.remove).not.toHaveBeenCalled();
+      expect(onDeleted).not.toHaveBeenCalled();
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('stays open with the reason when the deletion is refused', async () => {
+      confirm.mockReturnValue(true);
+      const { onClose, onDeleted } = setup();
+      jest.mocked(journalEntriesApi.remove).mockRejectedValue(new Error('Accounting period is closed'));
+      await startEditing();
+      fireEvent.click(deleteButton()!);
+      expect(await screen.findByText('Accounting period is closed')).toBeInTheDocument();
+      expect(onDeleted).not.toHaveBeenCalled();
+      expect(onClose).not.toHaveBeenCalled();
+      // Still in the form, which can be saved or deleted again.
+      expect(deleteButton()).toBeEnabled();
+      expect(screen.getByText('Muokkaa kirjausta Myynti #7')).toBeInTheDocument();
+    });
   });
 });

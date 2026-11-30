@@ -21,6 +21,8 @@ import CostCenters from './pages/CostCenters';
 import GeneralLedger from './pages/GeneralLedger';
 import IncomeStatement from './pages/IncomeStatement';
 import BalanceSheet from './pages/BalanceSheet';
+import FinancialStatements from './pages/FinancialStatements';
+import FinancialStatementPage from './pages/FinancialStatementPage';
 import Settings, { SETTINGS_SECTIONS } from './pages/Settings';
 import { GeneralSettings } from './components/Settings/User/GeneralSettings';
 import { CompanyInfoSettings } from './components/Settings/Company/CompanyInfoSettings';
@@ -31,6 +33,7 @@ import { UsersSettings } from './components/Settings/Company/UsersSettings';
 import {
   BANK_STATEMENTS_PATH,
   CUSTOMERS_PATH,
+  FINANCIAL_STATEMENTS_PATH,
   PURCHASE_INVOICES_PATH,
   SALES_INVOICES_PATH,
   SETTINGS_PATH,
@@ -77,6 +80,8 @@ function AppRoutes() {
           <Route path="/accounting/general-ledger" element={<GeneralLedger />} />
           <Route path="/reports/income-statement" element={<IncomeStatement />} />
           <Route path="/reports/balance-sheet" element={<BalanceSheet />} />
+          <Route path={FINANCIAL_STATEMENTS_PATH} element={<FinancialStatements />} />
+          <Route path={`${FINANCIAL_STATEMENTS_PATH}/:id`} element={<FinancialStatementPage />} />
           <Route path={SETTINGS_PATH} element={<Settings />}>
             <Route index element={<Navigate to={SETTINGS_SECTIONS[0].path} replace />} />
             <Route path="user/general" element={<GeneralSettings />} />

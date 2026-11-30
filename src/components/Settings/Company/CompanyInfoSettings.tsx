@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Box, TextField, Typography } from '@mui/material';
+import { Alert, Box, MenuItem, TextField, Typography } from '@mui/material';
 import { useAuth } from '../../../auth/AuthContext';
 import { companyInfoApi } from '../../../api/companyInfo';
 import { COMPANY_FIELD_MAX_LENGTH } from '../../../lib/companyFields';
+import { COMPANY_LEGAL_FORMS } from '../../../types/settings';
 import type { CompanyInfo, CompanyInfoPatch } from '../../../types/settings';
 import { SettingsSection } from '../SettingsSection';
 
-type EditableField = keyof CompanyInfoPatch;
+// The details that must always have a value. The legal form and the domicile
+// may be left empty (null) and are handled on their own.
+type EditableField = Exclude<keyof CompanyInfoPatch, 'legalForm' | 'domicile'>;
 
 const EDITABLE_FIELDS: EditableField[] = [
   'name',
@@ -18,8 +21,9 @@ const EDITABLE_FIELDS: EditableField[] = [
   'billingCountry',
 ];
 
-// Company settings for the company's own details: its name, business ID and
-// billing details. The business ID identifies the company and is shown but
+// Company settings for the company's own details: its name, business ID, legal
+// form, domicile and billing details. The legal form and the domicile are
+// optional here but the financial statements need them. The business ID identifies the company and is shown but
 // can't be changed. The details belong to the active company, so they are
 // reloaded whenever that changes. Everyone with access can view them; changing
 // them requires being a company administrator, whatever the accounting role
@@ -60,6 +64,11 @@ export function CompanyInfoSettings() {
   const changed = EDITABLE_FIELDS.filter(
     (field) => stored !== null && draft !== null && draft[field].trim() !== stored[field],
   );
+  // An emptied domicile is cleared (null).
+  const draftDomicile = draft?.domicile?.trim() || null;
+  const legalFormChanged = stored !== null && draft !== null && draft.legalForm !== stored.legalForm;
+  const domicileChanged = stored !== null && draft !== null && draftDomicile !== stored.domicile;
+  const dirty = changed.length > 0 || legalFormChanged || domicileChanged;
   const complete = draft !== null && EDITABLE_FIELDS.every((field) => draft[field].trim() !== '');
 
   // Only the fields that changed are sent.
@@ -67,6 +76,8 @@ export function CompanyInfoSettings() {
     if (!draft) return;
     const patch: CompanyInfoPatch = {};
     for (const field of changed) patch[field] = draft[field].trim();
+    if (legalFormChanged) patch.legalForm = draft.legalForm;
+    if (domicileChanged) patch.domicile = draftDomicile;
     const saved = await companyInfoApi.update(patch);
     setStored(saved);
     setDraft(saved);
@@ -93,7 +104,7 @@ export function CompanyInfoSettings() {
       // Remounted per company so a "saved" note or error never carries over.
       key={companyId}
       title={t('companyInfo.title')}
-      dirty={changed.length > 0 && complete}
+      dirty={dirty && complete}
       onSave={save}
       readOnlyNote={canEdit ? undefined : t('companyInfo.readOnlyNote')}
     >
@@ -113,6 +124,39 @@ export function CompanyInfoSettings() {
           helperText={canEdit ? t('companyInfo.businessIdHint') : undefined}
           disabled
           fullWidth
+        />
+        <TextField
+          select
+          label={t('companyInfo.legalForm')}
+          value={draft?.legalForm ?? ''}
+          onChange={(e) =>
+            setDraft(
+              (current) =>
+                current && {
+                  ...current,
+                  legalForm: (e.target.value || null) as CompanyInfo['legalForm'],
+                },
+            )
+          }
+          helperText={t('companyInfo.neededForStatements')}
+          disabled={!canEdit || draft === null}
+          fullWidth
+        >
+          <MenuItem value="">{t('companyInfo.legalFormNone')}</MenuItem>
+          {COMPANY_LEGAL_FORMS.map((form) => (
+            <MenuItem key={form} value={form}>
+              {t(`companyLegalForm.${form}`)}
+            </MenuItem>
+          ))}
+        </TextField>
+        <TextField
+          label={t('companyInfo.domicile')}
+          value={draft?.domicile ?? ''}
+          onChange={(e) => setDraft((current) => current && { ...current, domicile: e.target.value })}
+          helperText={t('companyInfo.neededForStatements')}
+          disabled={!canEdit || draft === null}
+          fullWidth
+          slotProps={{ htmlInput: { maxLength: COMPANY_FIELD_MAX_LENGTH.domicile } }}
         />
         <Typography variant="subtitle1" component="h2" sx={{ mt: 1 }}>
           {t('companyInfo.billing')}

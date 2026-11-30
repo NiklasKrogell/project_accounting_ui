@@ -36,6 +36,7 @@
     "suppliers": "Suppliers",
     "incomeStatement": "Income statement",
     "balanceSheet": "Balance sheet",
+    "financialStatements": "Financial statements",
     "settings": "Settings",
     "newSalesInvoice": "New sales invoice",
     "salesInvoices": "Sales invoices",
@@ -251,12 +252,24 @@
     "name": "Company name",
     "businessId": "Business ID",
     "businessIdHint": "The business ID can't be changed.",
+    "legalForm": "Legal form",
+    "legalFormNone": "Not chosen",
+    "domicile": "Domicile",
+    "neededForStatements": "Needed for the financial statements.",
     "billingEmail": "Billing email",
     "billingAddress": "Billing address",
     "billingPostalCode": "Postal code",
     "billingCity": "City",
     "billingCountry": "Country",
     "readOnlyNote": "You have read-only access. Changing the company's details requires company administrator rights."
+  },
+  "companyLegalForm": {
+    "OY": "Limited company (oy)",
+    "OSK": "Cooperative",
+    "TMI": "Sole trader",
+    "KY": "Limited partnership",
+    "AY": "General partnership",
+    "OTHER": "Other"
   },
   "bankSettings": {
     "title": "Bank settings",
@@ -475,6 +488,143 @@
       "unclassified": "These accounts have postings but belong to no account group, so they could not be placed on the balance sheet: {{accounts}}. Assets and equity and liabilities therefore differ by {{difference}}. Add the accounts to a group in the chart of accounts.",
       "unbalanced": "Assets and equity and liabilities differ by {{difference}}.",
       "unallocated": "Some accounts are not allocated to an item of the balance sheet layout ({{items}}). Their amounts are included in the section total. Set a balance sheet item for the account group in the chart of accounts."
+    }
+  },
+  "financialStatements": {
+    "title": "Financial statements",
+    "intro": "Financial statements are prepared for each fiscal year. A finished statement gives you a printable PDF and the digital statement filed with the Finnish Patent and Registration Office (PRH).",
+    "readOnlyNote": "You have read-only access. Preparing financial statements requires accountant rights.",
+    "empty": "The company has no fiscal years yet.",
+    "columns": {
+      "fiscalYear": "Fiscal year",
+      "fiscalYearStatus": "Fiscal year status",
+      "statement": "Financial statements"
+    },
+    "fiscalYearStatus": {
+      "OPEN": "Open",
+      "CLOSED": "Closed"
+    },
+    "status": {
+      "NONE": "Not started",
+      "DRAFT": "Draft",
+      "FINAL": "Final"
+    },
+    "start": "Start",
+    "open": "Open",
+    "page": {
+      "title": "Financial statements {{period}}",
+      "back": "Financial statements",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "delete": "Delete draft",
+      "deleteConfirm": "Delete the draft financial statements? The fiscal year's entries are not affected.",
+      "readOnly": "You have read-only access. Preparing financial statements requires accountant rights.",
+      "finalReadOnly": "The financial statements are final and can no longer be changed.",
+      "unsaved": "Unsaved changes",
+      "tabs": {
+        "basics": "Basics",
+        "statements": "Statements",
+        "notes": "Notes",
+        "signatures": "Signatures",
+        "finish": "Finish"
+      }
+    },
+    "basics": {
+      "sizeClass": "Size class",
+      "sizeClassHint": "The size class decides which notes are required (Accounting Act 1:4a–4b).",
+      "sizeClasses": {
+        "MICRO": "Micro company",
+        "SMALL": "Small company",
+        "LARGER": "company larger than a small company"
+      },
+      "abridgedBalanceSheet": "Abridged balance sheet",
+      "grossResult": "Combine income statement items 1–5 into a gross result",
+      "firstFiscalYear": "The company's first fiscal year (no comparison figures)",
+      "comparison": "Comparison figures from the fiscal year {{period}}.",
+      "noComparison": "The books have no previous fiscal year.",
+      "audited": "The financial statements are audited",
+      "auditorNote": "Auditor's note",
+      "auditorNoteHint": "The auditor's note on the audit performed.",
+      "auditorReport": "Auditor's report"
+    },
+    "notes": {
+      "required": "Required",
+      "computed": "Computed from the books; nothing to write.",
+      "computedOff": "Not presented in statements of this size class.",
+      "personnel": "Average number of personnel",
+      "personnelInvalid": "Enter a number with at most one decimal."
+    },
+    "signatures": {
+      "intro": "The date and the signatories of the financial statements. An oy's statements are signed by the board and the managing director.",
+      "place": "Place",
+      "date": "Date",
+      "dateHint": "Leave empty if the date is written by hand.",
+      "name": "Name",
+      "role": "Position",
+      "add": "Add signatory",
+      "remove": "Remove",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "empty": "No signatories."
+    },
+    "signatoryRole": {
+      "BOARD_CHAIR": "Chair of the board",
+      "BOARD_MEMBER": "Board member",
+      "DEPUTY_MEMBER": "Deputy board member",
+      "CEO": "Managing director"
+    },
+    "problems": {
+      "title": "To fix before the statements can be finalized",
+      "none": "Nothing is missing from the financial statements.",
+      "LEGAL_FORM": "Set the legal form to limited company (oy) in the company details.",
+      "DOMICILE_MISSING": "The domicile is missing from the company details.",
+      "FISCAL_YEAR_OPEN": "The fiscal year is still open. Close its periods and the fiscal year before finalizing.",
+      "NO_COMPARISON_YEAR": "The books have no previous fiscal year for comparison figures. Add it and book its balances, or mark this as the company's first fiscal year.",
+      "UNCLASSIFIED_ACCOUNTS": "These accounts are not in an account group: {{accounts}}.",
+      "UNALLOCATED": "Some accounts are not allocated to a sub-item or balance sheet item: {{items}}.",
+      "BALANCE_SHEET_DIFFERENCE": "Assets and liabilities differ by {{amount}}.",
+      "MISSING_NOTES": "Required notes are missing: {{notes}}.",
+      "NO_SIGNATORIES": "The signatories must include at least one board member."
+    },
+    "warnings": {
+      "SIZE_CLASS": "The fiscal year's figures suggest the company is a {{suggested}}. Check the size class."
+    },
+    "document": {
+      "incomeStatement": "Income statement",
+      "balanceSheet": "Balance sheet",
+      "notes": "Notes",
+      "draftNote": "Draft: the figures are computed from the books whenever the page is opened. Save your changes to see them in the statements."
+    },
+    "finish": {
+      "draftIntro": "Finalizing freezes the figures of the financial statements and makes a printable PDF of them (the tasekirja) to be signed and kept. Final statements can't be changed, but they can be returned to a draft.",
+      "fixFirst": "Fix what is missing before finalizing.",
+      "saveFirst": "Save your changes before finalizing.",
+      "finalize": "Finalize the financial statements",
+      "finalizing": "Finalizing…",
+      "finalizeConfirm": "Finalize the financial statements? Their figures are frozen and a PDF is made of them. The fiscal year can't be reopened until the statements are returned to a draft.",
+      "finalizedAt": "Finalized {{date}}.",
+      "pdfTitle": "The financial statements as a PDF",
+      "download": "Download PDF",
+      "showPdf": "Show PDF",
+      "hidePdf": "Hide PDF",
+      "unfinalize": "Return to draft",
+      "unfinalizeConfirm": "Return the financial statements to a draft? Their PDF is deleted, as are the confirmation and the digital statement. If they were already signed, changed statements must be signed again."
+    },
+    "digital": {
+      "confirmationTitle": "Confirmation of the financial statements",
+      "confirmationIntro": "The general meeting confirms the financial statements and decides what is done with the result. Record the date and the decision here: they are filed with the digital statement.",
+      "confirmedOn": "Date of confirmation",
+      "profitDecision": "Decision on the result for the financial year",
+      "saveConfirmation": "Save confirmation",
+      "title": "Digital financial statements",
+      "intro": "The digital financial statements are the statements in iXBRL format, to be filed with the trade register. File them in the YTJ e-service (asiointi.ytj.fi) with Suomi.fi identification.",
+      "deadline": "File by {{date}}: filing is free of charge within 8 months of the end of the fiscal year.",
+      "notAvailable": "Digital financial statements can't be made for this fiscal year yet: the PRH taxonomy that applies to it isn't in use in the service yet.",
+      "confirmFirst": "Record the confirmation of the financial statements first.",
+      "generate": "Make the digital financial statements",
+      "regenerate": "Make again",
+      "download": "Download the digital financial statements"
     }
   },
   "journalEntry": {

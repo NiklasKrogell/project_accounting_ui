@@ -15,14 +15,14 @@ import {
 import { useAuth } from '../../auth/AuthContext';
 import { companiesApi } from '../../api/companies';
 import { COMPANY_FIELD_MAX_LENGTH } from '../../lib/companyFields';
-import type { CompanyInfo } from '../../types/settings';
+import type { CompanyRegistration } from '../../types/settings';
 
 interface CompanyCreateDialogProps {
   open: boolean;
   onClose: () => void;
 }
 
-const EMPTY: CompanyInfo = {
+const EMPTY: CompanyRegistration = {
   name: '',
   businessId: '',
   billingEmail: '',
@@ -32,7 +32,7 @@ const EMPTY: CompanyInfo = {
   billingCountry: '',
 };
 
-const FIELDS = Object.keys(EMPTY) as (keyof CompanyInfo)[];
+const FIELDS = Object.keys(EMPTY) as (keyof CompanyRegistration)[];
 
 // Dialog for registering a new company. Whoever registers it becomes its
 // company administrator, and the backend makes it the session's active
@@ -43,7 +43,7 @@ const FIELDS = Object.keys(EMPTY) as (keyof CompanyInfo)[];
 export function CompanyCreateDialog({ open, onClose }: CompanyCreateDialogProps) {
   const { t } = useTranslation();
   const { refreshSession } = useAuth();
-  const [form, setForm] = useState<CompanyInfo>(EMPTY);
+  const [form, setForm] = useState<CompanyRegistration>(EMPTY);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,7 +74,7 @@ export function CompanyCreateDialog({ open, onClose }: CompanyCreateDialogProps)
 
   const incomplete = FIELDS.some((name) => form[name].trim().length === 0);
 
-  const field = (name: keyof CompanyInfo, props: TextFieldProps = {}) => (
+  const field = (name: keyof CompanyRegistration, props: TextFieldProps = {}) => (
     <TextField
       label={t(`companyInfo.${name}`)}
       value={form[name]}

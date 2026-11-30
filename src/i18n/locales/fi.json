@@ -36,6 +36,7 @@
     "suppliers": "Toimittajat",
     "incomeStatement": "Tuloslaskelma",
     "balanceSheet": "Tase",
+    "financialStatements": "Tilinpäätös",
     "settings": "Asetukset",
     "newSalesInvoice": "Uusi myyntilasku",
     "salesInvoices": "Myyntilaskut",
@@ -251,12 +252,24 @@
     "name": "Yrityksen nimi",
     "businessId": "Y-tunnus",
     "businessIdHint": "Y-tunnusta ei voi muuttaa.",
+    "legalForm": "Yhtiömuoto",
+    "legalFormNone": "Ei valittu",
+    "domicile": "Kotipaikka",
+    "neededForStatements": "Tarvitaan tilinpäätökseen.",
     "billingEmail": "Laskutussähköposti",
     "billingAddress": "Laskutusosoite",
     "billingPostalCode": "Postinumero",
     "billingCity": "Kaupunki",
     "billingCountry": "Maa",
     "readOnlyNote": "Sinulla on lukuoikeus. Yrityksen tietojen muuttaminen vaatii yrityksen ylläpitäjän oikeudet."
+  },
+  "companyLegalForm": {
+    "OY": "Osakeyhtiö",
+    "OSK": "Osuuskunta",
+    "TMI": "Toiminimi",
+    "KY": "Kommandiittiyhtiö",
+    "AY": "Avoin yhtiö",
+    "OTHER": "Muu"
   },
   "bankSettings": {
     "title": "Pankkiasetukset",
@@ -475,6 +488,143 @@
       "unclassified": "Näillä tileillä on kirjauksia, mutta niitä ei ole liitetty tiliryhmään, joten niitä ei voitu sijoittaa taseeseen: {{accounts}}. Vastaavaa ja vastattavaa eroavat siksi toisistaan {{difference}}. Liitä tilit tiliryhmään tilikartassa.",
       "unbalanced": "Vastaavaa ja vastattavaa eroavat toisistaan {{difference}}.",
       "unallocated": "Osaa tileistä ei ole kohdistettu tasekaavan erään ({{items}}). Summat sisältyvät pääryhmän loppusummaan. Aseta tiliryhmälle taseen erä tilikartassa."
+    }
+  },
+  "financialStatements": {
+    "title": "Tilinpäätökset",
+    "intro": "Tilinpäätös laaditaan tilikausittain. Valmiista tilinpäätöksestä saat tulostettavan PDF:n ja PRH:lle ilmoitettavan digitaalisen tilinpäätöksen.",
+    "readOnlyNote": "Sinulla on lukuoikeus. Tilinpäätöksen laatiminen vaatii kirjanpitäjän oikeudet.",
+    "empty": "Yrityksellä ei ole vielä tilikausia.",
+    "columns": {
+      "fiscalYear": "Tilikausi",
+      "fiscalYearStatus": "Tilikauden tila",
+      "statement": "Tilinpäätös"
+    },
+    "fiscalYearStatus": {
+      "OPEN": "Avoin",
+      "CLOSED": "Suljettu"
+    },
+    "status": {
+      "NONE": "Ei aloitettu",
+      "DRAFT": "Luonnos",
+      "FINAL": "Valmis"
+    },
+    "start": "Aloita",
+    "open": "Avaa",
+    "page": {
+      "title": "Tilinpäätös {{period}}",
+      "back": "Tilinpäätökset",
+      "save": "Tallenna",
+      "saving": "Tallennetaan…",
+      "saved": "Tallennettu",
+      "delete": "Poista luonnos",
+      "deleteConfirm": "Poistetaanko tilinpäätöksen luonnos? Tilikauden kirjauksiin se ei vaikuta.",
+      "readOnly": "Sinulla on lukuoikeus. Tilinpäätöksen laatiminen vaatii kirjanpitäjän oikeudet.",
+      "finalReadOnly": "Tilinpäätös on valmis, eikä sitä voi enää muuttaa.",
+      "unsaved": "Tallentamattomia muutoksia",
+      "tabs": {
+        "basics": "Perustiedot",
+        "statements": "Laskelmat",
+        "notes": "Liitetiedot",
+        "signatures": "Allekirjoitukset",
+        "finish": "Viimeistely"
+      }
+    },
+    "basics": {
+      "sizeClass": "Kokoluokka",
+      "sizeClassHint": "Kokoluokka ratkaisee, mitkä liitetiedot vaaditaan (KPL 1:4a–4b §).",
+      "sizeClasses": {
+        "MICRO": "Mikroyritys",
+        "SMALL": "Pienyritys",
+        "LARGER": "pienyritystä suurempi"
+      },
+      "abridgedBalanceSheet": "Lyhennetty tase",
+      "grossResult": "Yhdistä tuloslaskelman erät 1–5 bruttotulokseksi",
+      "firstFiscalYear": "Yrityksen ensimmäinen tilikausi (ei vertailutietoja)",
+      "comparison": "Vertailutiedot tilikaudelta {{period}}.",
+      "noComparison": "Kirjanpidossa ei ole edellistä tilikautta.",
+      "audited": "Tilinpäätös on tilintarkastettu",
+      "auditorNote": "Tilinpäätösmerkintä",
+      "auditorNoteHint": "Tilintarkastajan merkintä suoritetusta tilintarkastuksesta, esim. ”Suoritetusta tilintarkastuksesta on tänään annettu kertomus.”",
+      "auditorReport": "Tilintarkastuskertomus"
+    },
+    "notes": {
+      "required": "Pakollinen",
+      "computed": "Lasketaan kirjanpidosta, eikä sitä kirjoiteta.",
+      "computedOff": "Ei esitetä tämän kokoluokan tilinpäätöksessä.",
+      "personnel": "Henkilöstön keskimääräinen lukumäärä",
+      "personnelInvalid": "Anna luku, enintään yksi desimaali."
+    },
+    "signatures": {
+      "intro": "Tilinpäätöksen päiväys ja allekirjoittajat. Osakeyhtiön tilinpäätöksen allekirjoittavat hallitus ja toimitusjohtaja.",
+      "place": "Paikka",
+      "date": "Päivämäärä",
+      "dateHint": "Jätä tyhjäksi, jos päiväys kirjoitetaan käsin.",
+      "name": "Nimi",
+      "role": "Asema",
+      "add": "Lisää allekirjoittaja",
+      "remove": "Poista",
+      "moveUp": "Siirrä ylös",
+      "moveDown": "Siirrä alas",
+      "empty": "Ei allekirjoittajia."
+    },
+    "signatoryRole": {
+      "BOARD_CHAIR": "Hallituksen puheenjohtaja",
+      "BOARD_MEMBER": "Hallituksen jäsen",
+      "DEPUTY_MEMBER": "Hallituksen varajäsen",
+      "CEO": "Toimitusjohtaja"
+    },
+    "problems": {
+      "title": "Ennen tilinpäätöksen valmistumista korjattavat",
+      "none": "Tilinpäätöksessä ei ole puutteita.",
+      "LEGAL_FORM": "Yhtiömuodoksi on asetettava osakeyhtiö yrityksen tiedoissa.",
+      "DOMICILE_MISSING": "Kotipaikka puuttuu yrityksen tiedoista.",
+      "FISCAL_YEAR_OPEN": "Tilikausi on vielä avoin. Sulje sen kaudet ja tilikausi ennen kuin viimeistelet tilinpäätöksen.",
+      "NO_COMPARISON_YEAR": "Kirjanpidossa ei ole edellistä tilikautta vertailutiedoiksi. Lisää se ja kirjaa sen saldot, tai merkitse tilikausi yrityksen ensimmäiseksi.",
+      "UNCLASSIFIED_ACCOUNTS": "Näitä tilejä ei ole liitetty tiliryhmään: {{accounts}}.",
+      "UNALLOCATED": "Osaa tileistä ei ole kohdistettu kaavan alakohtaan tai taseen erään: {{items}}.",
+      "BALANCE_SHEET_DIFFERENCE": "Vastaavaa ja vastattavaa eroavat toisistaan {{amount}}.",
+      "MISSING_NOTES": "Pakollisia liitetietoja puuttuu: {{notes}}.",
+      "NO_SIGNATORIES": "Allekirjoittajissa on oltava ainakin yksi hallituksen jäsen."
+    },
+    "warnings": {
+      "SIZE_CLASS": "Tilikauden luvut viittaavat siihen, että yhtiö on {{suggested}}. Tarkista kokoluokka."
+    },
+    "document": {
+      "incomeStatement": "Tuloslaskelma",
+      "balanceSheet": "Tase",
+      "notes": "Liitetiedot",
+      "draftNote": "Luonnos: luvut lasketaan kirjanpidosta joka kerta, kun sivu avataan. Tallenna muutokset nähdäksesi ne laskelmissa."
+    },
+    "finish": {
+      "draftIntro": "Viimeistely jäädyttää tilinpäätöksen luvut ja tekee siitä tulostettavan PDF:n (tasekirjan), joka allekirjoitetaan ja säilytetään. Valmista tilinpäätöstä ei voi muuttaa, mutta sen voi palauttaa luonnokseksi.",
+      "fixFirst": "Korjaa puutteet ennen viimeistelyä.",
+      "saveFirst": "Tallenna muutokset ennen viimeistelyä.",
+      "finalize": "Viimeistele tilinpäätös",
+      "finalizing": "Viimeistellään…",
+      "finalizeConfirm": "Viimeistelläänkö tilinpäätös? Sen luvut jäädytetään ja siitä tehdään PDF. Tilikautta ei voi avata uudelleen, ennen kuin tilinpäätös palautetaan luonnokseksi.",
+      "finalizedAt": "Viimeistelty {{date}}.",
+      "pdfTitle": "Tilinpäätös PDF-muodossa",
+      "download": "Lataa PDF",
+      "showPdf": "Näytä PDF",
+      "hidePdf": "Piilota PDF",
+      "unfinalize": "Palauta luonnokseksi",
+      "unfinalizeConfirm": "Palautetaanko tilinpäätös luonnokseksi? Sen PDF poistetaan, samoin vahvistus ja digitaalinen tilinpäätös. Jos tilinpäätös on jo allekirjoitettu, muutettu tilinpäätös on allekirjoitettava uudelleen."
+    },
+    "digital": {
+      "confirmationTitle": "Tilinpäätöksen vahvistaminen",
+      "confirmationIntro": "Yhtiökokous vahvistaa tilinpäätöksen ja päättää tilikauden tuloksen käsittelystä. Kirjaa päivä ja päätös tähän: ne ilmoitetaan PRH:lle digitaalisen tilinpäätöksen mukana.",
+      "confirmedOn": "Vahvistamispäivä",
+      "profitDecision": "Päätös tilikauden tuloksen käsittelystä",
+      "saveConfirmation": "Tallenna vahvistus",
+      "title": "Digitaalinen tilinpäätös",
+      "intro": "Digitaalinen tilinpäätös on tilinpäätös iXBRL-muodossa kaupparekisteriin ilmoitettavaksi. Ilmoita tiedosto YTJ-asiointipalvelussa (asiointi.ytj.fi) Suomi.fi-tunnistautumisella.",
+      "deadline": "Ilmoita viimeistään {{date}}: ilmoitus on maksuton 8 kuukauden kuluessa tilikauden päättymisestä.",
+      "notAvailable": "Digitaalista tilinpäätöstä ei voi vielä tehdä tälle tilikaudelle: tilikauteen sovellettavaa PRH:n taksonomiaa ei ole vielä otettu palvelussa käyttöön.",
+      "confirmFirst": "Kirjaa ensin tilinpäätöksen vahvistaminen.",
+      "generate": "Luo digitaalinen tilinpäätös",
+      "regenerate": "Luo uudelleen",
+      "download": "Lataa digitaalinen tilinpäätös"
     }
   },
   "journalEntry": {

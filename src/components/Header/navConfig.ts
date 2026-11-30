@@ -26,6 +26,7 @@ export const SUPPLIERS_PATH = '/purchases/suppliers';
 export const SALES_INVOICES_PATH = '/sales/invoices';
 export const NEW_SALES_INVOICE_PATH = '/sales/invoices/new';
 export const CUSTOMERS_PATH = '/sales/customers';
+export const FINANCIAL_STATEMENTS_PATH = '/reports/financial-statements';
 
 // Pages laid out as panes that scroll on their own. Layout gives them the
 // whole area under the tabs, bound to the height of the window, instead of
@@ -81,6 +82,7 @@ export const NAV_TABS: NavTab[] = [
       { labelKey: 'nav.generalLedger', path: '/accounting/general-ledger' },
       { labelKey: 'nav.incomeStatement', path: '/reports/income-statement' },
       { labelKey: 'nav.balanceSheet', path: '/reports/balance-sheet' },
+      { labelKey: 'nav.financialStatements', path: FINANCIAL_STATEMENTS_PATH },
     ],
   },
   { kind: 'link', labelKey: 'nav.settings', value: SETTINGS_PATH },

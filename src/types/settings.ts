@@ -22,6 +22,10 @@ export interface CompanySettings {
 
 export type CompanySettingsPatch = Partial<CompanySettings>;
 
+// Yhtiömuoto, mirroring the backend's CompanyLegalForm enum.
+export const COMPANY_LEGAL_FORMS = ['OY', 'OSK', 'TMI', 'KY', 'AY', 'OTHER'] as const;
+export type CompanyLegalForm = (typeof COMPANY_LEGAL_FORMS)[number];
+
 // The active company's own details, mirroring CompanyInfo in the backend's
 // src/services/company.service.ts. Company administrators maintain them.
 export interface CompanyInfo {
@@ -33,7 +37,15 @@ export interface CompanyInfo {
   billingCity: string;
   billingPostalCode: string;
   billingCountry: string;
+  // Not asked when a company is registered; null until set. The financial
+  // statements need both.
+  legalForm: CompanyLegalForm | null;
+  domicile: string | null;
 }
 
 // The update is partial (PATCH): only the fields sent are changed.
 export type CompanyInfoPatch = Partial<Omit<CompanyInfo, 'businessId'>>;
+
+// What registering a company takes (POST /api/companies): its details without
+// the legal form and the domicile, which are set later in the company info.
+export type CompanyRegistration = Omit<CompanyInfo, 'legalForm' | 'domicile'>;

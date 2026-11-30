@@ -1,6 +1,6 @@
 import { api } from './client';
 import type { SubscriptionStatus } from '../types/auth';
-import type { CompanyInfo } from '../types/settings';
+import type { CompanyRegistration } from '../types/settings';
 
 export interface CompanyCreated {
   id: string;
@@ -12,5 +12,5 @@ export interface CompanyCreated {
 // become the new company's administrator, and the backend makes it the
 // session's active company, so follow a create with useAuth().refreshSession().
 export const companiesApi = {
-  create: (input: CompanyInfo) => api<CompanyCreated>('/api/companies', { method: 'POST', body: input }),
+  create: (input: CompanyRegistration) => api<CompanyCreated>('/api/companies', { method: 'POST', body: input }),
 };

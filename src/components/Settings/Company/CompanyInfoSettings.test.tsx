@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '../../../i18n';
 import { companyInfoApi } from '../../../api/companyInfo';
 import { useAuth } from '../../../auth/AuthContext';
@@ -17,6 +17,8 @@ const INFO: CompanyInfo = {
   billingCity: 'Helsinki',
   billingPostalCode: '00100',
   billingCountry: 'Suomi',
+  legalForm: null,
+  domicile: null,
 };
 
 const refreshSession = jest.fn();
@@ -31,6 +33,13 @@ function mockAuth(companyId: string, isAdmin = true) {
 const nameField = () => screen.getByLabelText(/^Yrityksen nimi/);
 const cityField = () => screen.getByLabelText(/^Kaupunki/);
 const saveButton = () => screen.getByRole('button', { name: 'Tallenna' });
+const legalFormField = () => screen.getByLabelText(/^Yhtiömuoto/);
+const domicileField = () => screen.getByLabelText(/^Kotipaikka/);
+
+function pickLegalForm(label: string) {
+  fireEvent.mouseDown(legalFormField());
+  fireEvent.click(within(screen.getByRole('listbox')).getByText(label));
+}
 
 beforeEach(() => {
   refreshSession.mockReset().mockResolvedValue(undefined);
@@ -137,4 +146,44 @@ test('is read-only for someone who is not a company administrator', async () => 
   expect(cityField()).toBeDisabled();
   expect(screen.queryByRole('button', { name: 'Tallenna' })).not.toBeInTheDocument();
   expect(screen.getByText(/vaatii yrityksen ylläpitäjän oikeudet/)).toBeInTheDocument();
+});
+
+test('shows the legal form and the domicile, which the financial statements need', async () => {
+  mockAuth('company-a');
+  jest.mocked(companyInfoApi.get).mockResolvedValue({ ...INFO, legalForm: 'OY', domicile: 'Helsinki' });
+  render(<CompanyInfoSettings />);
+
+  await waitFor(() => expect(domicileField()).toHaveValue('Helsinki'));
+  expect(legalFormField()).toHaveTextContent('Osakeyhtiö');
+  expect(screen.getAllByText('Tarvitaan tilinpäätökseen.')).toHaveLength(2);
+});
+
+test('saves a chosen legal form and domicile', async () => {
+  mockAuth('company-a');
+  render(<CompanyInfoSettings />);
+  await waitFor(() => expect(nameField()).toHaveValue('Esimerkki Oy'));
+  expect(domicileField()).toHaveValue('');
+
+  pickLegalForm('Osakeyhtiö');
+  fireEvent.change(domicileField(), { target: { value: ' Tampere ' } });
+  fireEvent.click(saveButton());
+
+  expect(await screen.findByRole('status')).toHaveTextContent('Tallennettu');
+  expect(companyInfoApi.update).toHaveBeenCalledWith({ legalForm: 'OY', domicile: 'Tampere' });
+  expect(legalFormField()).toHaveTextContent('Osakeyhtiö');
+  expect(saveButton()).toBeDisabled();
+});
+
+test('clears an emptied domicile and an unset legal form with null', async () => {
+  mockAuth('company-a');
+  jest.mocked(companyInfoApi.get).mockResolvedValue({ ...INFO, legalForm: 'OY', domicile: 'Helsinki' });
+  render(<CompanyInfoSettings />);
+  await waitFor(() => expect(domicileField()).toHaveValue('Helsinki'));
+
+  pickLegalForm('Ei valittu');
+  fireEvent.change(domicileField(), { target: { value: '  ' } });
+  fireEvent.click(saveButton());
+
+  expect(await screen.findByRole('status')).toHaveTextContent('Tallennettu');
+  expect(companyInfoApi.update).toHaveBeenCalledWith({ legalForm: null, domicile: null });
 });

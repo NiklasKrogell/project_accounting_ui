@@ -22,7 +22,7 @@ export const CustomAppBar: React.FC = () => {
     };
 
     return(
-        <AppBar position="static" style={{ backgroundColor: theme.palette.primary.main }} elevation={0}>
+        <AppBar position="static" style={{ backgroundColor: theme.palette.primary.main, color: theme.palette.primary.contrastText }} elevation={1}>
             <Toolbar>
               <Typography variant="h6" component="span" sx={{ fontWeight: 700, mr: 2 }}>
                 {t('common.appName')}
@@ -34,7 +34,7 @@ export const CustomAppBar: React.FC = () => {
                   onChange={handleCompanyChange}
                   title={t('common.company')}
                   aria-label={t('common.company')}
-                  sx={{ mr: 2, border: `2px solid ${theme.palette.secondary.main}`, backgroundColor: "white", color: "black" }}
+                  sx={{ mr: 2, border: `2px solid ${theme.palette.primary.light}`, backgroundColor: "white", color: "black" }}
                 >
                 {memberships.map((m, index) => (
                     // The line under the last company sets the entry below

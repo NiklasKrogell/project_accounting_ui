@@ -19,6 +19,7 @@ export type NavTab =
   | { kind: 'link'; labelKey: string; value: string }
   | { kind: 'menu'; labelKey: string; value: string; items: NavMenuEntry[] };
 
+export const DASHBOARD_PATH = '/';
 export const SETTINGS_PATH = '/settings';
 export const BANK_STATEMENTS_PATH = '/accounting/bank-statements';
 export const PURCHASE_INVOICES_PATH = '/purchases/invoices';
@@ -32,6 +33,7 @@ export const FINANCIAL_STATEMENTS_PATH = '/reports/financial-statements';
 // whole area under the tabs, bound to the height of the window, instead of
 // the centered content column.
 export const WINDOW_FILLING_PATHS: string[] = [
+  DASHBOARD_PATH,
   BANK_STATEMENTS_PATH,
   PURCHASE_INVOICES_PATH,
   SALES_INVOICES_PATH,
@@ -39,7 +41,7 @@ export const WINDOW_FILLING_PATHS: string[] = [
 
 // Single extensibility point for the tab bar: add new tabs and menu items here.
 export const NAV_TABS: NavTab[] = [
-  { kind: 'link', labelKey: 'nav.dashboard', value: '/' },
+  { kind: 'link', labelKey: 'nav.dashboard', value: DASHBOARD_PATH },
   {
     kind: 'menu',
     labelKey: 'nav.accounting',

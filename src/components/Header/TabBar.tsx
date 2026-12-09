@@ -28,7 +28,7 @@ const menuItemSx = {
     ...theme.typography.button,
     justifyContent: 'center',
     minHeight: 48,
-    color: theme.palette.text.secondary,
+    color: "theme.palette.text.secondary",
     '&:hover': {
         color: theme.palette.primary.main,
     },

@@ -1008,9 +1008,19 @@
     }
   },
   "dashboard": {
-    "roleLabel": "Roolisi tässä yrityksessä:",
-    "connected": "Yhteys muodostettu — palvelin vahvistaa pääsyn yritykseen {{companyId}}.",
-    "placeholder": "Kirjanpidon toiminnot ilmestyvät tähän."
+    "cashFlow": {
+      "title": "Kassavirtaennuste",
+      "horizon": "Ennusteen pituus",
+      "days": "{{count}} pv",
+      "balance": "Saldo",
+      "inflow": "Sisään",
+      "outflow": "Ulos",
+      "invoiceCount_one": "{{count}} lasku",
+      "invoiceCount_other": "{{count}} laskua",
+      "tableCaption": "Kassavirtaennuste päivittäin",
+      "date": "Päivä",
+      "loadError": "Kassavirtaennustetta ei voitu ladata: {{message}}"
+    }
   },
   "subscription": {
     "title": "Tilaus vaaditaan",

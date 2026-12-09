@@ -1008,9 +1008,19 @@
     }
   },
   "dashboard": {
-    "roleLabel": "Your role in this company:",
-    "connected": "Connected — server confirms access to company {{companyId}}.",
-    "placeholder": "Accounting features will appear here."
+    "cashFlow": {
+      "title": "Cash flow forecast",
+      "horizon": "Forecast length",
+      "days": "{{count}} d",
+      "balance": "Balance",
+      "inflow": "In",
+      "outflow": "Out",
+      "invoiceCount_one": "{{count}} invoice",
+      "invoiceCount_other": "{{count}} invoices",
+      "tableCaption": "Cash flow forecast per day",
+      "date": "Day",
+      "loadError": "The cash flow forecast could not be loaded: {{message}}"
+    }
   },
   "subscription": {
     "title": "Subscription required",

@@ -1,4 +1,4 @@
-import { NAV_TABS, resolveActiveTab } from './navConfig';
+import { DASHBOARD_PATH, NAV_TABS, WINDOW_FILLING_PATHS, resolveActiveTab } from './navConfig';
 
 test('lists the bank statements right under the new entry action of the accounting menu', () => {
   const accounting = NAV_TABS.find((tab) => tab.value === '/accounting');
@@ -48,4 +48,10 @@ test('highlights the menu tab that owns the current route', () => {
   expect(resolveActiveTab('/accounting/bank-statements')).toBe('/accounting');
   expect(resolveActiveTab('/fiscal-years')).toBe('/accounting');
   expect(resolveActiveTab('/accounting/general-ledger')).toBe('/reports');
+});
+
+test('fits the dashboard in the window', () => {
+  expect(WINDOW_FILLING_PATHS).toContain(DASHBOARD_PATH);
+  expect(DASHBOARD_PATH).toBe('/');
+  expect(NAV_TABS[0]).toEqual({ kind: 'link', labelKey: 'nav.dashboard', value: DASHBOARD_PATH });
 });

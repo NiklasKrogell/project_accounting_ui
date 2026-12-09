@@ -5,7 +5,7 @@ import './i18n';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
-import Home from './pages/Home';
+import Dashboard from './pages/Dashboard';
 import FiscalYears from './pages/FiscalYears';
 import Journal from './pages/Journal';
 import BankStatements from './pages/BankStatements';
@@ -33,6 +33,7 @@ import { UsersSettings } from './components/Settings/Company/UsersSettings';
 import {
   BANK_STATEMENTS_PATH,
   CUSTOMERS_PATH,
+  DASHBOARD_PATH,
   FINANCIAL_STATEMENTS_PATH,
   PURCHASE_INVOICES_PATH,
   SALES_INVOICES_PATH,
@@ -63,7 +64,7 @@ function AppRoutes() {
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
-          <Route path="/" element={<Home />} />
+          <Route path={DASHBOARD_PATH} element={<Dashboard />} />
           <Route path="/fiscal-years" element={<FiscalYears />} />
           <Route path="/accounting/journal" element={<Journal />} />
           <Route path={BANK_STATEMENTS_PATH} element={<BankStatements />} />
